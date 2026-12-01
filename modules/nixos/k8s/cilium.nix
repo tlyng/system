@@ -27,6 +27,12 @@ in
         example = "10.0.1.250";
       };
     };
+    announceFrom = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "ripper";
+      description = "Only this node answers ARP for LoadBalancer IPs (null: any node).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -83,6 +89,9 @@ in
           spec = {
             loadBalancerIPs = true;
             interfaces = [ "^en.*" "^eth.*" ];
+          }
+          // lib.optionalAttrs (cfg.announceFrom != null) {
+            nodeSelector.matchLabels."kubernetes.io/hostname" = cfg.announceFrom;
           };
         }
       ];

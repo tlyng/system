@@ -23,6 +23,15 @@
         enable = true;
         apiHost = "10.0.1.14";
         lbPool = { start = "10.0.1.240"; stop = "10.0.1.250"; };
+        # Always-on box; shredder reboots and dual-boots
+        announceFrom = "ripper";
+      };
+      # Router forwards 80/443 to address
+      gateway = {
+        enable = true;
+        address = "10.0.1.240";
+        node = "ripper";
+        hosts = [ ];
       };
       longhorn = {
         enable = true;

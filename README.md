@@ -86,6 +86,16 @@ The cluster network is Cilium (`modules/nixos/k8s/cilium.nix`): no flannel, kube
 or Traefik. LoadBalancer services get an IP from 10.0.1.240-250, announced on the LAN by ARP.
 Hubble UI: `kubectl -n kube-system port-forward svc/hubble-ui 12000:80`.
 
+Public ingress (`modules/nixos/k8s/gateway.nix`): Envoy Gateway's `public` Gateway on 10.0.1.240
+(only ripper answers for it; the router forwards 80/443 there; `*.tlyng.no` is a CNAME to the
+router's dynamic DNS name). Add a hostname to `my.k8s.gateway.hosts` on ripper to get an HTTPS listener with
+a Let's Encrypt certificate (HTTP-01, so one per name), then point an HTTPRoute at the Gateway:
+
+```yaml
+parentRefs: [{ name: public, namespace: envoy-gateway-system }]
+hostnames: [git.tlyng.no]
+```
+
 Host SSH listens on port 2222 (22 is kept for git SSH through the cluster gateway). `ssh ripper`
 and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 
