@@ -64,9 +64,12 @@ in
         "docker:docker://data.forgejo.org/oci/node:22-bookworm"
         "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-24.04"
         "ubuntu-24.04:docker://ghcr.io/catthehacker/ubuntu:act-24.04"
-        # Stack images from git.tlyng.no/ci/images (Nix-built, signed)
+        # Images from git.tlyng.no/ci/images (Nix-built, signed); release tooling
+        # only in the *release images
         "base:docker://oci.tlyng.no/ci/base:latest"
         "go:docker://oci.tlyng.no/ci/go:latest"
+        "release:docker://oci.tlyng.no/ci/release:latest"
+        "go-release:docker://oci.tlyng.no/ci/go-release:latest"
       ];
       description = "`runs-on` names and the image each runs in.";
     };
