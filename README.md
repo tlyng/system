@@ -64,6 +64,22 @@ as `torkel` with password `changeme`. Change it right away with `passwd`.
 
 Then copy this repo to `~/src/github.com/tlyng/system` on the new system.
 
+## ripper (headless server)
+
+Threadripper 1950X, 128 GB, GTX 1080 Ti (driver 580, the last branch supporting Pascal).
+OS on the Samsung 960 EVO (unencrypted btrfs), `/srv` on the Kingston A2000, the 1.8 TB
+FURY left empty for Longhorn. Root SSH is key-only, which is what deploys use:
+
+```sh
+nixos-rebuild switch --flake .#ripper --target-host root@10.0.1.14
+# or: nh os switch . -H ripper --target-host root@10.0.1.14
+```
+
+Installed with `nixos-anywhere --flake .#ripper --target-host root@<ip>`. Lesson from that
+install: when reusing a disk with an old partition table, check the ESP afterwards
+(`fsck.fat -n /dev/disk/by-partlabel/disk-main-ESP`, and that `/boot/loader/entries` isn't empty);
+the installer's kernel formatted the FAT with a stale partition size.
+
 ## Day to day
 
 | Command | Effect |

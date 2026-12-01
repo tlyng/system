@@ -13,7 +13,8 @@ in
     services.openssh = {
       enable = true;
       settings.PasswordAuthentication = false;
-      settings.PermitRootLogin = "no";
+      # Key-only root login where a host wants remote deploys (my.user.rootSsh)
+      settings.PermitRootLogin = if config.my.user.rootSsh then "prohibit-password" else "no";
     };
 
     services.resolved.enable = true;
