@@ -50,11 +50,9 @@ in
         k8sServiceHost = cfg.apiHost;
         k8sServicePort = 6443;
         ipam.mode = "kubernetes"; # use the pod CIDRs k3s assigns each node (10.42.x.0/24)
-        # k3s' containerd looks for CNI plugins/config here, not /opt/cni/bin, /etc/cni/net.d
-        cni = {
-          binPath = "/var/lib/rancher/k3s/data/cni";
-          confPath = "/var/lib/rancher/k3s/agent/etc/cni/net.d";
-        };
+        # CNI paths stay at the chart defaults (/opt/cni/bin, /etc/cni/net.d): that's
+        # where k3s' containerd looks once flannel is off. The k3s-private dirs
+        # (data/cni, agent/etc/cni/net.d) are only used with flannel.
         operator.replicas = 1;
         l2announcements.enabled = true;
         # L2 announcements hold a lease per service; the default client rate limit is too low
