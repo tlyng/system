@@ -32,6 +32,8 @@ in
       };
       Service = {
         Type = "oneshot";
+        # Stay "active" so home-manager restarts it when the image (ExecStart) changes
+        RemainAfterExit = true;
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
         ExecStart = "${lib.getExe' pkgs.awww "awww"} img --transition-type grow --transition-pos center ${osConfig.stylix.image}";
       };
