@@ -39,6 +39,7 @@
           username = "torkel";
           email = "me@tlyng.no";
         };
+        runner.enable = true;
       };
       zot = {
         enable = true;

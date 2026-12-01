@@ -88,6 +88,7 @@ in
               SSH_LISTEN_PORT = 2222; # rootless container
             };
             service.DISABLE_REGISTRATION = true;
+            actions.ENABLED = true; # runners: forgejo-runner.nix
             session.COOKIE_SECURE = true;
             security.REVERSE_PROXY_TRUSTED_PROXIES = "10.42.0.0/16"; # Envoy pods
           };

@@ -31,6 +31,7 @@
     ./k8s/cilium.nix
     ./k8s/gateway.nix
     ./k8s/forgejo.nix
+    ./k8s/forgejo-runner.nix
     ./k8s/zot.nix
     ./k8s/longhorn.nix
 
