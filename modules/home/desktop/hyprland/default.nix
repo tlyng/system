@@ -52,9 +52,13 @@ in
         gradient = lib.mkForce "rgba(${c.base0D}ff) rgba(${c.base0E}ff) 45deg";
       in
       {
-        general."col.active_border" = gradient;
-        general."col.inactive_border" = lib.mkForce "rgba(${c.base02}cc)";
-        group."col.border_active" = gradient;
+        # Lua mode: every top-level key becomes an hl.<key>() call; options go
+        # under `config` (-> hl.config), where stylix puts its colours too
+        config = {
+          general."col.active_border" = gradient;
+          general."col.inactive_border" = lib.mkForce "rgba(${c.base02}cc)";
+          group."col.border_active" = gradient;
+        };
       }
     );
 
