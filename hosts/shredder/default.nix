@@ -47,5 +47,16 @@
 
   boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" ];
 
+  # Other OSes in the systemd-boot menu. Their boot files were copied by hand from
+  # the old Ubuntu drive's ESP into this ESP (EFI/Microsoft, EFI/ubuntu); NixOS
+  # rebuilds leave those directories alone.
+  # - Windows: detected automatically from EFI/Microsoft/Boot/bootmgfw.efi
+  # - Ubuntu: shim -> GRUB -> /boot on the old (dying) Kingston NV2
+  boot.loader.systemd-boot.extraEntries."ubuntu.conf" = ''
+    title Ubuntu (old drive)
+    efi /EFI/ubuntu/shimx64.efi
+    sort-key z-ubuntu
+  '';
+
   system.stateVersion = "26.11";
 }
