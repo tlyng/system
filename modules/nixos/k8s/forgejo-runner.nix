@@ -7,10 +7,13 @@
 #
 # Offline registration with a shared secret, created by hand (never in the store)
 # and registered once with Forgejo:
-#   SECRET=$(head -c 20 /dev/urandom | od -An -tx1 | tr -d ' \n')
-#   kubectl -n forgejo-runner create secret generic runner-secret --from-literal=secret=$SECRET
-#   echo -n $SECRET | kubectl -n forgejo exec -i deploy/forgejo -c forgejo -- \
-#     forgejo forgejo-cli actions register --name k8s --secret-stdin
+#   head -c 20 /dev/urandom | od -An -tx1 | tr -d ' \n' \
+#     | kubectl -n forgejo-runner create secret generic runner-secret --from-file=secret=/dev/stdin
+#   kubectl -n forgejo-runner get secret runner-secret -o jsonpath='{.data.secret}' | base64 -d \
+#     | kubectl -n forgejo exec -i deploy/forgejo -c forgejo -- sh -c 'umask 077; f=$(mktemp); cat > $f;
+#         forgejo forgejo-cli actions register --name k8s --secret-file $f; rc=$?; rm -f $f; exit $rc'
+# (forgejo-cli's --secret-stdin wants an argument despite its help text; --secret-file works.)
+# Then restart the runner pod if it gave up meanwhile.
 # The runner's UUID is derived from the secret at pod start (as forgejo-runner's
 # create-runner-file does), so the config in the store carries neither.
 { config, lib, ... }:
