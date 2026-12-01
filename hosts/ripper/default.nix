@@ -16,6 +16,12 @@
     # GUI editors make no sense without a screen
     dev.ai.ides.enable = false;
 
+    # Single-node cluster for now; shredder joins later as an agent
+    k8s = {
+      k3s.enable = true;
+      longhorn.enable = true;
+    };
+
     hardware.nvidia = {
       enable = true;
       open = false; # Pascal

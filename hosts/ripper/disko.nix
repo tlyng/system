@@ -2,7 +2,7 @@
 #
 #   Samsung 960 EVO 1TB  -> OS: ESP + btrfs (root, home, nix, log, swap)
 #   Kingston A2000 1TB   -> /srv: general data (btrfs)
-#   Kingston FURY 1.8TB  -> untouched, reserved for Longhorn (k3s storage) later
+#   Kingston FURY 1.8TB  -> /var/lib/longhorn: Longhorn (k3s storage), ext4
 {
   disko.devices.disk = {
     main = {
@@ -68,6 +68,24 @@
               mountpoint = "/srv";
               mountOptions = [ "compress=zstd" "noatime" ];
             };
+          };
+        };
+      };
+    };
+
+    longhorn = {
+      type = "disk";
+      device = "/dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B7686927424";
+      content = {
+        type = "gpt";
+        partitions.longhorn = {
+          size = "100%";
+          content = {
+            type = "filesystem";
+            format = "ext4";
+            extraArgs = [ "-L" "longhorn" ];
+            mountpoint = "/var/lib/longhorn";
+            mountOptions = [ "noatime" "nofail" ];
           };
         };
       };

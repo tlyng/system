@@ -27,6 +27,9 @@
     ./dev/tools.nix
     ./dev/ai.nix
 
+    ./k8s/k3s.nix
+    ./k8s/longhorn.nix
+
     ./profiles/common.nix
     ./profiles/desktop.nix
     ./profiles/development.nix
