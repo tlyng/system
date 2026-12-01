@@ -40,6 +40,10 @@
           email = "me@tlyng.no";
         };
       };
+      zot = {
+        enable = true;
+        host = "oci.tlyng.no";
+      };
       longhorn = {
         enable = true;
         replicaCount = 2; # one copy on each node

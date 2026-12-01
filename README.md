@@ -103,6 +103,17 @@ Forgejo (`modules/nixos/k8s/forgejo.nix`) does this itself: https://git.tlyng.no
 must be changed:
 `kubectl -n forgejo get secret forgejo-admin -o jsonpath='{.data.password}' | base64 -d`
 
+zot (`modules/nixos/k8s/zot.nix`): OCI registry at https://oci.tlyng.no (web UI there too), login
+required for everything. Users live in a hand-made htpasswd secret (bcrypt); add or change one by
+recreating it:
+
+```sh
+nix shell nixpkgs#apacheHttpd -c htpasswd -nB torkel \
+  | kubectl -n zot create secret generic zot-htpasswd --from-file=htpasswd=/dev/stdin \
+      --dry-run=client -o yaml | kubectl apply -f -
+docker login oci.tlyng.no   # or: podman login / helm registry login / oras login
+```
+
 Host SSH listens on port 2222 (22 is kept for git SSH through the cluster gateway). `ssh ripper`
 and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 

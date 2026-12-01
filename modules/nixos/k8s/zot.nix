@@ -1,0 +1,113 @@
+# zot OCI registry in the cluster, served through the public Gateway at `host`.
+#
+# Every request needs a login (htpasswd, bcrypt); anonymous access is off. The
+# htpasswd file is a secret created by hand, never in the store; zot waits for it:
+#   nix shell nixpkgs#apacheHttpd -c htpasswd -nB <user> \
+#     | kubectl -n zot create secret generic zot-htpasswd --from-file=htpasswd=/dev/stdin
+# Web UI and search at https://<host>/.
+{ config, lib, ... }:
+let
+  cfg = config.my.k8s.zot;
+  gw = config.my.k8s.gateway;
+  isServer = config.my.k8s.k3s.enable && config.my.k8s.k3s.role == "server";
+in
+{
+  options.my.k8s.zot = {
+    enable = lib.mkEnableOption "zot registry";
+    host = lib.mkOption {
+      type = lib.types.str;
+      example = "oci.tlyng.no";
+    };
+    storageSize = lib.mkOption {
+      type = lib.types.str;
+      default = "100Gi";
+    };
+  };
+
+  config = lib.mkIf (cfg.enable && isServer) {
+    assertions = [
+      {
+        assertion = gw.enable;
+        message = "my.k8s.zot needs my.k8s.gateway";
+      }
+    ];
+
+    my.k8s.gateway.hosts = [ cfg.host ];
+
+    services.k3s.autoDeployCharts.zot = {
+      name = "zot";
+      repo = "https://zotregistry.dev/helm-charts";
+      version = "0.1.136";
+      hash = "sha256-soFkJobBCM1WFlZU22u2gGaVZKMa4xXH317JZhsNblk=";
+      targetNamespace = "zot";
+      createNamespace = true;
+      values = {
+        nodeSelector."kubernetes.io/hostname" = gw.node;
+
+        # StatefulSet with a Longhorn volume
+        persistence = true;
+        pvc = {
+          storageClassName = "longhorn";
+          storage = cfg.storageSize;
+        };
+
+        externalSecrets = [
+          {
+            secretName = "zot-htpasswd";
+            mountPath = "/secrets/htpasswd";
+          }
+        ];
+
+        # Rendered into a Secret and mounted as /etc/zot/config.json. The chart's
+        # default config.json (configFiles) must be removed (null) for this to apply.
+        configFiles."config.json" = null;
+        config = {
+          storage = {
+            rootDirectory = "/var/lib/registry";
+            dedupe = true;
+            gc = true;
+          };
+          http = {
+            address = "0.0.0.0";
+            port = "5000";
+            externalUrl = "https://${cfg.host}";
+            realm = "zot";
+            auth.htpasswd.path = "/secrets/htpasswd/htpasswd";
+          };
+          log.level = "info";
+          extensions = {
+            search.enable = true;
+            ui.enable = true;
+          };
+        };
+
+        httproute = {
+          enabled = true;
+          # Only the HTTPS listener; port 80 keeps redirecting
+          parentRefs = [
+            {
+              name = "public";
+              namespace = "envoy-gateway-system";
+              sectionName = "https-" + builtins.replaceStrings [ "." ] [ "-" ] cfg.host;
+            }
+          ];
+          hostnames = [ cfg.host ];
+          rules = [
+            {
+              matches = [
+                {
+                  path = {
+                    type = "PathPrefix";
+                    value = "/";
+                  };
+                }
+              ];
+              # No route timeout: Envoy's default 15s would cut large layer pushes/pulls
+              timeouts.request = "0s";
+            }
+          ];
+        };
+      };
+    };
+  };
+}
