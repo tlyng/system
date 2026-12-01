@@ -87,8 +87,9 @@ or Traefik. LoadBalancer services get an IP from 10.0.1.240-250, announced on th
 Hubble UI: `kubectl -n kube-system port-forward svc/hubble-ui 12000:80`.
 
 Public ingress (`modules/nixos/k8s/gateway.nix`): Envoy Gateway's `public` Gateway on 10.0.1.240
-(only ripper answers for it; the router forwards 80/443 there; `*.tlyng.no` is a CNAME to the
-router's dynamic DNS name). Add a hostname to `my.k8s.gateway.hosts` on ripper to get an HTTPS listener with
+(only ripper answers for it; the router forwards 80/443 there). `*.tlyng.no` is an A record at
+one.com with the home IP, updated by hand. Not a CNAME to tplinkdns.com: its nameservers reject CAA
+queries, so Let's Encrypt refuses to issue. Add a hostname to `my.k8s.gateway.hosts` on ripper to get an HTTPS listener with
 a Let's Encrypt certificate (HTTP-01, so one per name), then point an HTTPRoute at the Gateway:
 
 ```yaml
