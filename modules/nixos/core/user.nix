@@ -25,6 +25,14 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
     };
+    sshKeys = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3JFz+6mO9g7T53KBtFz0ve2cLhm3OzB+fM0+lHpR5q me@tlyng.no"
+      ];
+      description = "Public keys allowed to log in as the user (and as root where a host enables rootSsh).";
+    };
+    rootSsh = lib.mkEnableOption "root login with the user's SSH keys (for remote deploys)";
   };
 
   config = {
@@ -36,7 +44,10 @@ in
       inherit (cfg) initialPassword;
       shell = pkgs.zsh;
       extraGroups = [ "wheel" "video" "audio" "input" ] ++ cfg.extraGroups;
+      openssh.authorizedKeys.keys = cfg.sshKeys;
     };
+
+    users.users.root.openssh.authorizedKeys.keys = lib.mkIf cfg.rootSsh cfg.sshKeys;
 
     security.sudo.wheelNeedsPassword = true;
   };

@@ -5,9 +5,7 @@ in
 {
   options.my.desktopExtras.enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
 
-  config = lib.mkIf cfg.enable {
-    # awww draws the wallpaper; stop stylix from also starting hyprpaper
-    stylix.targets.hyprland.hyprpaper.enable = false;
+  config = lib.mkIf cfg.enable ({
     services.awww.enable = true;
     systemd.user.services.wallpaper = {
       Unit = {
@@ -60,5 +58,10 @@ in
 
     gtk.enable = true;
     qt.enable = true;
-  };
+  }
+  # awww draws the wallpaper; stop stylix from also starting hyprpaper.
+  # stylix's home-manager options only exist on hosts where stylix is enabled.
+  // lib.optionalAttrs osConfig.stylix.enable {
+    stylix.targets.hyprland.hyprpaper.enable = false;
+  });
 }

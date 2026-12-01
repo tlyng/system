@@ -5,7 +5,7 @@ in
 {
   options.my.editors.enable = lib.mkEnableOption "Neovim with LazyVim";
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable ({
     # Plain package, not programs.neovim: that module writes nvim/init.lua, which
     # would clash with the LazyVim config directory linked in below.
     home.sessionVariables = {
@@ -25,8 +25,6 @@ in
       else
         config.lib.file.mkOutOfStoreSymlink "${osConfig.my.repoPath}/modules/home/dev/nvim";
 
-    # LazyVim themes itself (catppuccin in nvim/lua/plugins/colorscheme.lua)
-    stylix.targets.neovim.enable = false;
 
     home.packages = with pkgs; [
       neovim
@@ -92,5 +90,10 @@ in
       cue
       kcl-language-server
     ];
-  };
+  }
+  # LazyVim themes itself (catppuccin in nvim/lua/plugins/colorscheme.lua).
+  # stylix's home-manager options only exist on hosts where stylix is enabled.
+  // lib.optionalAttrs osConfig.stylix.enable {
+    stylix.targets.neovim.enable = false;
+  });
 }
