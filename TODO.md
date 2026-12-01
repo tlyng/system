@@ -4,9 +4,11 @@
 
 - [ ] **GPU time-slicing** (NVIDIA device plugin `config.sharing.timeSlicing`), at least on
       the RTX 4090: advertise e.g. 4× `nvidia.com/gpu` per card so several small workloads
-      can share it. No memory or fault isolation between pods sharing a GPU; label the
-      shared resource (`renameByDefault`/`nvidia.com/gpu.shared`) so pods that need a
-      whole card can still ask for one.
+      can share it. No memory or fault isolation between pods sharing a GPU. A card is
+      either shared or whole, not both: use per-node configs (label
+      `nvidia.com/device-plugin.config`) with `renameByDefault` so `nvidia.com/gpu` = whole
+      card and `nvidia.com/gpu.shared` = slice. Idea: 4090 whole (note: shredder's desktop
+      always shares it), 1080 Ti shared.
 - [ ] zot `http.auth.sessionHashKey` (hand-made secret) so UI logins survive restarts.
 
 ## CI (git.tlyng.no/ci)
