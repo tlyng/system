@@ -22,6 +22,12 @@ in
       type = lib.types.str;
       default = "100Gi";
     };
+    anonymousPull = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "ci/**" ];
+      description = "Repository globs anyone may pull without logging in.";
+    };
   };
 
   config = lib.mkIf (cfg.enable && isServer) {
@@ -73,6 +79,17 @@ in
             externalUrl = "https://${cfg.host}";
             realm = "zot";
             auth.htpasswd.path = "/secrets/htpasswd/htpasswd";
+            # Logged-in users may do anything. Anonymous users may only pull the
+            # anonymousPull repos (CI build images the runner's Docker pulls without
+            # credentials; no secrets in them).
+            accessControl.repositories =
+              {
+                "**".defaultPolicy = [ "read" "create" "update" "delete" ];
+              }
+              // lib.genAttrs cfg.anonymousPull (_: {
+                defaultPolicy = [ "read" "create" "update" "delete" ];
+                anonymousPolicy = [ "read" ];
+              });
           };
           log.level = "info";
           extensions = {

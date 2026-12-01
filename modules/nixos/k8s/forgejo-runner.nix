@@ -39,6 +39,8 @@ let
       network = ""; # a fresh bridge network per job
       docker_host = "unix://${socket}"; # mounted into jobs as /var/run/docker.sock
       valid_volumes = [ ];
+      # Check for a newer image (e.g. ci/build:latest) on every job; layers stay cached
+      force_pull = true;
     };
     server.connections.forgejo = {
       # In-cluster, no trip through the router
@@ -62,6 +64,8 @@ in
         "docker:docker://data.forgejo.org/oci/node:22-bookworm"
         "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-24.04"
         "ubuntu-24.04:docker://ghcr.io/catthehacker/ubuntu:act-24.04"
+        # Flox-based image from git.tlyng.no/ci/images; tools come from the repo's .flox
+        "build:docker://oci.tlyng.no/ci/build:latest"
       ];
       description = "`runs-on` names and the image each runs in.";
     };
