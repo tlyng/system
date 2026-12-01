@@ -43,42 +43,45 @@ the window's resolution, and kitty stands in for ghostty (ghostty needs GL 4.3, 
 
 ## Install on shredder
 
-Target: **nvme1n1** (`nvme-KINGSTON_SFYRD2000G_50026B7686927416`). Leave nvme0n1 (Windows) and nvme3n1 (old Ubuntu) alone.
+Disks: **nvme1n1** (`…7416`) gets the OS (LUKS + btrfs), **nvme2n1** (`…78B1`) gets Longhorn
+(ext4 at `/var/lib/longhorn`). Both are wiped. nvme0n1 (Windows) and nvme3n1 (old Ubuntu) are
+left alone.
 
 ```sh
 # 1. LUKS passphrase, read only while formatting
-echo -n 'your passphrase' > /tmp/secret.key
+read -rsp 'LUKS passphrase: ' P && (umask 077; printf %s "$P" > /tmp/secret.key) && unset P; echo
 
-# 2. Partition, format, install and write the EFI boot entry, all in one step
+# 2. Partition both disks, install, write the EFI boot entry
 sudo nix --extra-experimental-features 'nix-command flakes' \
   run 'github:nix-community/disko/latest#disko-install' -- \
-  --flake .#shredder \
+  --flake ~/src/github.com/tlyng/system#shredder \
   --disk main /dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B7686927416 \
+  --disk longhorn /dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B76869178B1 \
   --write-efi-boot-entries
 
 rm /tmp/secret.key
+
+# 3. Before rebooting: the ESP must be clean and have boot entries
+sudo cryptsetup open /dev/disk/by-partlabel/disk-main-luks cryptroot   # only if not already open
+sudo fsck.fat -n /dev/disk/by-partlabel/disk-main-ESP
+sudo mount /dev/disk/by-partlabel/disk-main-ESP /mnt && ls /mnt/loader/entries && sudo umount /mnt
 ```
 
-Reboot, choose "Linux Boot Manager" in the firmware boot menu, unlock LUKS, and log in
-as `torkel` with password `changeme`. Change it right away with `passwd`.
+Reboot, choose "Linux Boot Manager" in the firmware boot menu, unlock LUKS, and log in as
+`torkel` with password `changeme`. Change it right away with `passwd`.
 
-Then copy this repo to `~/src/github.com/tlyng/system` on the new system.
-
-## ripper (headless server)
-
-Threadripper 1950X, 128 GB, GTX 1080 Ti (driver 580, the last branch supporting Pascal).
-OS on the Samsung 960 EVO (unencrypted btrfs), `/srv` on the Kingston A2000, the 1.8 TB
-FURY left empty for Longhorn. Root SSH is key-only, which is what deploys use:
+Then clone the repo (`gh auth login && gh repo clone tlyng/system ~/src/github.com/tlyng/system`)
+so `~/.config/nvim` resolves, and join the cluster:
 
 ```sh
-nixos-rebuild switch --flake .#ripper --target-host root@10.0.1.14
-# or: nh os switch . -H ripper --target-host root@10.0.1.14
+# k3s agent waits for this file; copy the join token from ripper
+ssh root@10.0.1.14 cat /var/lib/rancher/k3s/server/node-token \
+  | sudo install -D -m 600 /dev/stdin /var/lib/rancher/k3s/token
+sudo systemctl start k3s
 ```
 
-Installed with `nixos-anywhere --flake .#ripper --target-host root@<ip>`. Lesson from that
-install: when reusing a disk with an old partition table, check the ESP afterwards
-(`fsck.fat -n /dev/disk/by-partlabel/disk-main-ESP`, and that `/boot/loader/entries` isn't empty);
-the installer's kernel formatted the FAT with a stale partition size.
+Once shredder shows up in `kubectl get nodes`, set `my.k8s.longhorn.replicaCount = 2` on ripper
+so new Longhorn volumes get a copy on each machine.
 
 ## Day to day
 

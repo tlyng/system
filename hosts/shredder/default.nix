@@ -15,6 +15,17 @@
     };
 
     hardware.nvidia.enable = true;
+
+    # Joins ripper's cluster. Token: copy ripper's server/node-token to tokenFile
+    k8s = {
+      k3s = {
+        enable = true;
+        role = "agent";
+        serverAddr = "https://10.0.1.14:6443";
+        tokenFile = "/var/lib/rancher/k3s/token";
+      };
+      longhorn.enable = true;
+    };
     hardware.zsa.enable = true; # Voyager
     hardware.headset = {
       enable = true;

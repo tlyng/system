@@ -1,8 +1,8 @@
 # Disk layout for shredder: GPT -> ESP + LUKS -> btrfs subvolumes.
 #
-# Target: nvme1n1 (Kingston FURY Renegade 2TB). Pinned by id so a reordered
-# /dev/nvmeX can never wipe the wrong drive. nvme0n1 (Windows) and nvme3n1
-# (old Ubuntu) are left alone.
+# OS: nvme1n1 (Kingston FURY 2TB, ...7416). Longhorn: nvme2n1 (Kingston FURY
+# 2TB, ...78B1). Pinned by id so a reordered /dev/nvmeX can never wipe the wrong
+# drive. nvme0n1 (Windows) and nvme3n1 (old Ubuntu) are left alone.
 #
 # disko-install reads the LUKS passphrase from /tmp/secret.key at format time:
 #   echo -n 'your passphrase' > /tmp/secret.key
@@ -57,6 +57,25 @@
               };
             };
           };
+        };
+      };
+    };
+  };
+
+  # Longhorn storage (k3s): the second, empty Kingston FURY 2TB (nvme2n1)
+  disko.devices.disk.longhorn = {
+    type = "disk";
+    device = "/dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B76869178B1";
+    content = {
+      type = "gpt";
+      partitions.longhorn = {
+        size = "100%";
+        content = {
+          type = "filesystem";
+          format = "ext4";
+          extraArgs = [ "-L" "longhorn" ];
+          mountpoint = "/var/lib/longhorn";
+          mountOptions = [ "noatime" "nofail" ];
         };
       };
     };

@@ -17,9 +17,14 @@ in
       description = "API server to join (agents).";
     };
     tokenFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
+      # A string, not a path: a path literal would copy the secret into the store
+      type = lib.types.nullOr lib.types.str;
       default = null;
-      description = "Join token (agents). The server generates one at /var/lib/rancher/k3s/server/node-token.";
+      example = "/var/lib/rancher/k3s/token";
+      description = ''
+        Join token file (agents), placed by hand outside the store. Copy it from the
+        server's /var/lib/rancher/k3s/server/node-token. k3s waits until it exists.
+      '';
     };
   };
 
@@ -37,6 +42,11 @@ in
       # Drain pods cleanly on shutdown/reboot instead of leaving them dangling
       gracefulNodeShutdown.enable = true;
     };
+
+    # Agents: don't start (or crash-loop) until the join token has been placed
+    systemd.services.k3s.unitConfig.ConditionPathExists = lib.mkIf (
+      cfg.role == "agent" && cfg.tokenFile != null
+    ) cfg.tokenFile;
 
     environment.variables.KUBECONFIG = lib.mkIf (cfg.role == "server") "/etc/rancher/k3s/k3s.yaml";
 
