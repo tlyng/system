@@ -104,8 +104,8 @@ must be changed:
 `kubectl -n forgejo get secret forgejo-admin -o jsonpath='{.data.password}' | base64 -d`
 
 Forgejo Actions run on `modules/nixos/k8s/forgejo-runner.nix`: one runner pod on ripper with a
-privileged Docker-in-Docker sidecar, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest` or
-`ubuntu-24.04`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
+privileged Docker-in-Docker sidecar, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest`,
+`ubuntu-24.04`, or the stack images from git.tlyng.no/ci/images: `base`, `go`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
 with a hand-made secret; the one-time commands are at the top of that file.
 
 zot (`modules/nixos/k8s/zot.nix`): OCI registry at https://oci.tlyng.no (web UI there too), login
