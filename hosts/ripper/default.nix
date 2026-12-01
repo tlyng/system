@@ -45,6 +45,7 @@
         enable = true;
         host = "oci.tlyng.no";
         anonymousPull = [ "ci/**" ]; # the runner pulls CI build images unauthenticated
+        admins = [ "torkel" ]; # uploads the CI cosign public key
       };
       longhorn = {
         enable = true;

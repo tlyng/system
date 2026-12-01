@@ -28,6 +28,12 @@ in
       example = [ "ci/**" ];
       description = "Repository globs anyone may pull without logging in.";
     };
+    admins = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "torkel" ];
+      description = "htpasswd users in adminPolicy; only they may upload cosign public keys.";
+    };
   };
 
   config = lib.mkIf (cfg.enable && isServer) {
@@ -82,18 +88,35 @@ in
             # Logged-in users may do anything. Anonymous users may only pull the
             # anonymousPull repos (CI build images the runner's Docker pulls without
             # credentials; no secrets in them).
-            accessControl.repositories =
-              {
-                "**".defaultPolicy = [ "read" "create" "update" "delete" ];
-              }
-              // lib.genAttrs cfg.anonymousPull (_: {
-                defaultPolicy = [ "read" "create" "update" "delete" ];
-                anonymousPolicy = [ "read" ];
-              });
+            accessControl = {
+              repositories =
+                {
+                  "**".defaultPolicy = [ "read" "create" "update" "delete" ];
+                }
+                // lib.genAttrs cfg.anonymousPull (_: {
+                  defaultPolicy = [ "read" "create" "update" "delete" ];
+                  anonymousPolicy = [ "read" ];
+                });
+              adminPolicy = {
+                users = cfg.admins;
+                actions = [ "read" "create" "update" "delete" ];
+              };
+            };
           };
           log.level = "info";
           extensions = {
-            search.enable = true;
+            search = {
+              enable = true;
+              # zot scans images itself (Trivy) and shows CVEs in the UI; scans run
+              # every 15 min, this only sets how often the Trivy DB is refreshed
+              cve.updateInterval = "6h";
+            };
+            # Verify cosign signatures (legacy and v3 bundles) against uploaded keys:
+            #   curl -u <admin> --data-binary @cosign.pub https://<host>/v2/_zot/ext/cosign
+            trust = {
+              enable = true;
+              cosign = true;
+            };
             ui.enable = true;
           };
         };
