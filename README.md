@@ -80,8 +80,7 @@ ssh root@10.0.1.14 cat /var/lib/rancher/k3s/server/node-token \
 sudo systemctl start k3s
 ```
 
-Once shredder shows up in `kubectl get nodes`, set `my.k8s.longhorn.replicaCount = 2` on ripper
-so new Longhorn volumes get a copy on each machine.
+ripper's Longhorn runs with `replicaCount = 2`, so new volumes get a copy on each machine.
 
 ## Day to day
 

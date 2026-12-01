@@ -29,6 +29,7 @@ in
       type = lib.types.listOf lib.types.str;
       default = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3JFz+6mO9g7T53KBtFz0ve2cLhm3OzB+fM0+lHpR5q me@tlyng.no"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxbD1eIoKFkwogtwdRBXEFNOQqgxV6Sn3eyHJVCUu1w torkel@shredder"
       ];
       description = "Public keys allowed to log in as the user (and as root where a host enables rootSsh).";
     };

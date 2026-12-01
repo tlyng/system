@@ -16,10 +16,13 @@
     # GUI editors make no sense without a screen
     dev.ai.ides.enable = false;
 
-    # Single-node cluster for now; shredder joins later as an agent
+    # k3s server; shredder joins as an agent
     k8s = {
       k3s.enable = true;
-      longhorn.enable = true;
+      longhorn = {
+        enable = true;
+        replicaCount = 2; # one copy on each node
+      };
     };
 
     hardware.nvidia = {
