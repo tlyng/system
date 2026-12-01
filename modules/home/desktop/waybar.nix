@@ -189,7 +189,7 @@ in
           font-size: 16px;
         }
         #custom-headset.low {
-          color: @base08;
+          color: @base0F; /* red in tokyo-night (its base08 is a pale foreground) */
         }
         #custom-power {
           padding: 0 12px 0 8px;

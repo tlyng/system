@@ -91,7 +91,7 @@ in
       kcl-language-server
     ];
   }
-  # LazyVim themes itself (catppuccin in nvim/lua/plugins/colorscheme.lua).
+  # LazyVim themes itself (tokyonight in nvim/lua/plugins/colorscheme.lua).
   # stylix's home-manager options only exist on hosts where stylix is enabled.
   // lib.optionalAttrs osConfig.stylix.enable {
     stylix.targets.neovim.enable = false;

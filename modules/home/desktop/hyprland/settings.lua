@@ -22,9 +22,11 @@ hl.config({
         },
         blur = {
             enabled = true,
-            size = 6,
-            passes = 2,
+            size = 8,
+            passes = 3,
             vibrancy = 0.17,
+            -- frosted waybar/launcher/notifications over the wallpaper
+            popups = true,
         },
         -- Dim unfocused windows a touch; nice on a huge OLED
         dim_inactive = true,

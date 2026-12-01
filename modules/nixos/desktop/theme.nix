@@ -7,12 +7,13 @@ in
     enable = lib.mkEnableOption "system-wide theming with stylix";
     scheme = lib.mkOption {
       type = lib.types.str;
-      default = "catppuccin-mocha";
+      default = "tokyo-night-dark";
       description = "A base16 scheme name from pkgs.base16-schemes.";
     };
     wallpaper = lib.mkOption {
       type = lib.types.path;
-      default = ../../../assets/wallpaper.png;
+      # Original flat neo-Tokyo art, from scripts/wallpaper-tokyo-night.py
+      default = ../../../assets/wallpaper-tokyo-night.png;
     };
   };
 

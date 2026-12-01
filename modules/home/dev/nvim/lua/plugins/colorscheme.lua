@@ -1,5 +1,5 @@
--- Match the desktop (stylix: catppuccin-mocha)
+-- Match the desktop (stylix: tokyo-night-dark)
 return {
-  { "catppuccin/nvim", name = "catppuccin", opts = { flavour = "mocha" } },
-  { "LazyVim/LazyVim", opts = { colorscheme = "catppuccin" } },
+  { "folke/tokyonight.nvim", opts = { style = "night" } },
+  { "LazyVim/LazyVim", opts = { colorscheme = "tokyonight" } },
 }

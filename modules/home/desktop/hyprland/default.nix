@@ -44,6 +44,20 @@ in
       };
     };
 
+    # Active window: accent gradient (blue -> purple of the current scheme) instead of
+    # stylix' flat border. Stylix' settings load after the Lua files, so override here.
+    wayland.windowManager.hyprland.settings = lib.mkIf osConfig.stylix.enable (
+      let
+        c = config.lib.stylix.colors;
+        gradient = lib.mkForce "rgba(${c.base0D}ff) rgba(${c.base0E}ff) 45deg";
+      in
+      {
+        general."col.active_border" = gradient;
+        general."col.inactive_border" = lib.mkForce "rgba(${c.base02}cc)";
+        group."col.border_active" = gradient;
+      }
+    );
+
     home.packages = with pkgs; [
       hyprpicker
       hyprsunset
