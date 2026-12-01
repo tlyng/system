@@ -30,6 +30,7 @@
     ./k8s/k3s.nix
     ./k8s/cilium.nix
     ./k8s/gateway.nix
+    ./k8s/forgejo.nix
     ./k8s/longhorn.nix
 
     ./profiles/common.nix

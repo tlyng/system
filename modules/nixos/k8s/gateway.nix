@@ -4,7 +4,9 @@
 # 80/443 to. Listener "http" (:80) redirects to HTTPS and carries ACME HTTP-01
 # challenges. Each name in `hosts` gets its own HTTPS listener and certificate: no
 # wildcard, since that needs DNS-01 and one.com has no API cert-manager can drive.
-# Apps attach with an HTTPRoute whose parentRef is the Gateway (sectionName optional).
+# Apps attach with an HTTPRoute whose parentRef is the Gateway and the HTTPS listener
+# (sectionName "https-<host with dashes>"): without sectionName the route also binds
+# to the plain-HTTP listener and serves there instead of redirecting.
 { config, lib, ... }:
 let
   cfg = config.my.k8s.gateway;
@@ -57,6 +59,12 @@ in
       default = [ ];
       example = [ "git.tlyng.no" ];
       description = "Hostnames served over HTTPS, one listener and certificate each.";
+    };
+    tcpListeners = lib.mkOption {
+      type = lib.types.attrsOf lib.types.port;
+      default = { };
+      example = { ssh = 22; };
+      description = "Plain TCP listeners (name -> port) for TCPRoutes; forward the port to `address` too.";
     };
   };
 
@@ -154,7 +162,12 @@ in
               certificateRefs = [ { name = "${listenerName host}-tls"; } ];
             };
             allowedRoutes.namespaces.from = "All";
-          }) cfg.hosts;
+          }) cfg.hosts
+          ++ lib.mapAttrsToList (name: port: {
+            inherit name port;
+            protocol = "TCP";
+            allowedRoutes.namespaces.from = "All";
+          }) cfg.tcpListeners;
         };
       }
       {

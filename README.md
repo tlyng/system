@@ -90,12 +90,18 @@ Public ingress (`modules/nixos/k8s/gateway.nix`): Envoy Gateway's `public` Gatew
 (only ripper answers for it; the router forwards 80/443 there). `*.tlyng.no` is an A record at
 one.com with the home IP, updated by hand. Not a CNAME to tplinkdns.com: its nameservers reject CAA
 queries, so Let's Encrypt refuses to issue. Add a hostname to `my.k8s.gateway.hosts` on ripper to get an HTTPS listener with
-a Let's Encrypt certificate (HTTP-01, so one per name), then point an HTTPRoute at the Gateway:
+a Let's Encrypt certificate (HTTP-01, so one per name), then point an HTTPRoute at that listener
+(without `sectionName` it also binds to port 80 and serves there instead of redirecting):
 
 ```yaml
-parentRefs: [{ name: public, namespace: envoy-gateway-system }]
-hostnames: [git.tlyng.no]
+parentRefs: [{ name: public, namespace: envoy-gateway-system, sectionName: https-foo-tlyng-no }]
+hostnames: [foo.tlyng.no]
 ```
+
+Forgejo (`modules/nixos/k8s/forgejo.nix`) does this itself: https://git.tlyng.no, git SSH on port 22
+(router forwards 22 to the gateway too). First login as `torkel` with the generated password, which
+must be changed:
+`kubectl -n forgejo get secret forgejo-admin -o jsonpath='{.data.password}' | base64 -d`
 
 Host SSH listens on port 2222 (22 is kept for git SSH through the cluster gateway). `ssh ripper`
 and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.

@@ -31,7 +31,14 @@
         enable = true;
         address = "10.0.1.240";
         node = "ripper";
-        hosts = [ ];
+      };
+      forgejo = {
+        enable = true;
+        host = "git.tlyng.no";
+        admin = {
+          username = "torkel";
+          email = "me@tlyng.no";
+        };
       };
       longhorn = {
         enable = true;
