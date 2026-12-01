@@ -37,6 +37,7 @@ in
       git
       nix-output-monitor
       nvd
+      dix # nh runs it on --target-host to diff remote generations
       nixfmt
       nil
     ];
