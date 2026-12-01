@@ -12,9 +12,10 @@ in
 
     services.openssh = {
       enable = true;
-      # 22 is for Forgejo's git SSH via the cluster gateway. Both ports while hosts
-      # move over (a deploy must reconnect after the switch); then 2222 only.
-      ports = [ 22 2222 ];
+      # 22 is left for Forgejo's git SSH via the cluster gateway. Changing this port
+      # again: list old and new together for one deploy, or the deploy loses its
+      # connection after the switch.
+      ports = [ 2222 ];
       settings.PasswordAuthentication = false;
       # Key-only root login where a host wants remote deploys (my.user.rootSsh)
       settings.PermitRootLogin = if config.my.user.rootSsh then "prohibit-password" else "no";
