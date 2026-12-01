@@ -1,6 +1,22 @@
 { config, lib, pkgs, osConfig, ... }:
 let
   cfg = config.my.desktopExtras;
+  nightTemperature = 4000;
+
+  # SUPER ALT N. hyprsunset keeps reporting the stored temperature after
+  # `identity`, so the toggle remembers its own state; the schedule below still
+  # takes over at the next profile change (07:00 / 21:00).
+  nightlightToggle = pkgs.writeShellScriptBin "nightlight-toggle" ''
+    state="''${XDG_RUNTIME_DIR:-/tmp}/nightlight-off"
+    if [ -e "$state" ]; then
+      hyprctl hyprsunset temperature ${toString nightTemperature} >/dev/null && rm -f "$state"
+      msg="on (${toString nightTemperature} K)"
+    else
+      hyprctl hyprsunset identity >/dev/null && touch "$state"
+      msg="off"
+    fi
+    notify-send -a hyprsunset -t 1200 -h string:x-canonical-private-synchronous:nightlight "Night light" "$msg"
+  '';
 in
 {
   options.my.desktopExtras.enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
@@ -30,9 +46,11 @@ in
       enable = true;
       settings.profile = [
         { time = "07:00"; identity = true; }
-        { time = "21:00"; temperature = 4000; }
+        { time = "21:00"; temperature = nightTemperature; }
       ];
     };
+
+    home.packages = [ nightlightToggle ];
 
     services.playerctld.enable = true;
     services.udiskie.enable = true;

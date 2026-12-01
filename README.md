@@ -154,6 +154,7 @@ and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 | `Print` / `shift Print` / `mod Print` | region → satty / full screen → satty / region → clipboard |
 | `mod Escape` | lock |
 | `mod N` / `mod ctrl N` | dismiss notification / toggle do-not-disturb |
+| `mod alt N` | night light on/off (hyprsunset; warm from 21:00, neutral from 07:00) |
 | `mod shift C` | color picker |
 | `mod shift R` / `mod shift Q` | reload Hyprland / exit Hyprland |
 

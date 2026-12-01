@@ -34,6 +34,7 @@ hl.bind(key("SHIFT + R"), hl.dsp.reload_config())
 hl.bind(key("N"), exec("makoctl dismiss"))
 hl.bind(key("SHIFT + N"), exec("makoctl dismiss --all"))
 hl.bind(key("CTRL + N"), exec("makoctl mode -t do-not-disturb"))
+hl.bind(key("ALT + N"), exec("nightlight-toggle")) -- night light (hyprsunset) on/off
 
 ---- Screenshots / recording ----
 hl.bind("Print", exec("grim -g \"$(slurp)\" - | satty --filename - --output-filename ~/Pictures/Screenshots/$(date +%F_%T).png --copy-command wl-copy --early-exit"))
