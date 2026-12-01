@@ -49,7 +49,14 @@ in
     wayland.windowManager.hyprland.settings = lib.mkIf osConfig.stylix.enable (
       let
         c = config.lib.stylix.colors;
-        gradient = lib.mkForce "rgba(${c.base0D}ff) rgba(${c.base0E}ff) 45deg";
+        # Lua config: gradients are tables, not "rgba() rgba() 45deg" strings
+        gradient = lib.mkForce {
+          colors = [
+            "rgba(${c.base0D}ff)"
+            "rgba(${c.base0E}ff)"
+          ];
+          angle = 45;
+        };
       in
       {
         # Lua mode: every top-level key becomes an hl.<key>() call; options go
