@@ -19,6 +19,7 @@
     # k3s server; shredder joins as an agent
     k8s = {
       k3s.enable = true;
+      nvidia.enable = true; # GTX 1080 Ti; also deploys the device plugin
       cilium = {
         enable = true;
         apiHost = "10.0.1.14";
