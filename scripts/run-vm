@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Build and boot a host config as a VM: scripts/run-vm [host]
+# Reset the VM's disk with: rm ~/.local/state/nixos-vm/<host>.qcow2
+#
+# On NixOS this is just the generated run script. On other distros (e.g. Ubuntu)
+# the nix-built QEMU can't find the host GPU drivers, so virgl fails; we swap in
+# the distro's QEMU instead, which links the system Mesa/NVIDIA libraries.
+set -euo pipefail
+
+host=${1:-shredder}
+repo=$(cd "$(dirname "$0")/.." && pwd)
+state=${XDG_STATE_HOME:-$HOME/.local/state}/nixos-vm
+mkdir -p "$state"
+
+nix --extra-experimental-features 'nix-command flakes' build \
+  "$repo#nixosConfigurations.$host.config.virtualisation.vmVariant.system.build.vm" \
+  -o "$state/result-$host"
+
+run="$state/result-$host/bin/run-$host-vm"
+export NIX_DISK_IMAGE=${NIX_DISK_IMAGE:-$state/$host.qcow2}
+# virgl needs a GL-capable display: gtk,gl=on (window) or egl-headless (no window)
+export QEMU_OPTS="-display ${VM_DISPLAY:-gtk,gl=on,zoom-to-fit=off} ${QEMU_OPTS:-}"
+
+if [ -e /etc/NIXOS ]; then
+  exec "$run"
+fi
+
+qemu=${QEMU:-$(command -v qemu-system-x86_64 || true)}
+if [ -z "$qemu" ] || [[ "$qemu" == /nix/store/* ]]; then
+  echo "Install your distro's QEMU (e.g. apt install qemu-system-x86) or set QEMU=/path/to/qemu-system-x86_64" >&2
+  exit 1
+fi
+
+script="$state/run-$host-vm"
+sed "s|/nix/store/[^ ]*/bin/qemu-system-x86_64|$qemu|" "$(readlink -f "$run")" > "$script"
+exec bash "$script"

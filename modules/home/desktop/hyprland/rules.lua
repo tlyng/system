@@ -1,0 +1,55 @@
+hl.window_rule({
+    name = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name = "fix-xwayland-drags",
+    match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+    no_focus = true,
+})
+
+-- Small utility windows float centered instead of grabbing a 25% column
+local floaters = {
+    "^(org.pulseaudio.pavucontrol)$",
+    "^(com.saivert.pwvucontrol)$",
+    "^(blueman-manager)$",
+    "^(nm-connection-editor)$",
+    "^(org.gnome.Calculator)$",
+    "^(com.gabm.satty)$",
+    "^(xdg-desktop-portal-gtk)$",
+    "^(hyprland-share-picker)$",
+}
+for i, class in ipairs(floaters) do
+    hl.window_rule({
+        name = "float-utility-" .. i,
+        match = { class = class },
+        float = true,
+        center = true,
+        size = "1200 800",
+    })
+end
+
+hl.window_rule({
+    name = "float-file-dialogs",
+    match = { title = "^(Open File|Save As|Open Folder|Choose Files?|Select a File)(.*)$" },
+    float = true,
+    center = true,
+    size = "1400 900",
+})
+
+hl.window_rule({
+    name = "pip",
+    match = { title = "^(Picture-in-Picture|Picture in picture)$" },
+    float = true,
+    pin = true,
+    keep_aspect_ratio = true,
+    size = "960 540",
+    move = "monitor_w-990 monitor_h-570",
+})
+
+-- Blur the launcher and notifications
+hl.layer_rule({ name = "blur-walker", match = { namespace = "^walker$" }, blur = true, ignore_alpha = 0.3 })
+hl.layer_rule({ name = "blur-waybar", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.3 })
+hl.layer_rule({ name = "blur-notifications", match = { namespace = "^notifications$" }, blur = true, ignore_alpha = 0.3 })

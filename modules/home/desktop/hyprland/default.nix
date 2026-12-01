@@ -1,0 +1,58 @@
+{ config, lib, pkgs, osConfig, ... }:
+let
+  cfg = config.my.hyprland;
+
+  toLua = lib.generators.toLua { };
+
+  # Generated from host config; the hand-written .lua files `require("vars")`
+  vars = ''
+    return ${toLua {
+      terminal = "ghostty";
+      browser = "brave";
+      fileManager = "nautilus";
+      launcher = "walker";
+      kbLayout = osConfig.my.locale.kbLayout;
+      kbOptions = osConfig.my.locale.kbOptions;
+      monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;
+    }}
+  '';
+in
+{
+  options.my.hyprland.enable = lib.mkEnableOption "Hyprland user config";
+
+  config = lib.mkIf cfg.enable {
+    wayland.windowManager.hyprland = {
+      enable = true;
+      # The NixOS module installs Hyprland and the portal
+      package = null;
+      portalPackage = null;
+      configType = "lua";
+      systemd.variables = [ "--all" ];
+
+      extraLuaFiles = {
+        vars = {
+          content = vars;
+          autoLoad = false;
+        };
+        # Loaded in name order
+        "10-monitors" = ./monitors.lua;
+        "20-settings" = ./settings.lua;
+        "30-layouts" = ./layouts.lua;
+        "40-binds" = ./binds.lua;
+        "50-rules" = ./rules.lua;
+        "60-autostart" = ./autostart.lua;
+      };
+    };
+
+    home.packages = with pkgs; [
+      hyprpicker
+      hyprsunset
+      hyprpolkitagent
+      grim
+      slurp
+      satty
+      wl-clipboard
+      wf-recorder
+    ];
+  };
+}

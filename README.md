@@ -1,0 +1,154 @@
+# system
+
+Plain NixOS flake for my machines. No snowfall or flake-parts, just `nixosSystem`, modules with `my.*.enable` switches, and home-manager as a NixOS module.
+
+## Layout
+
+```
+flake.nix                  inputs + nixosConfigurations
+lib/default.nix            mkHost: shared modules + hosts/<name>
+hosts/shredder/            default.nix (what's on), hardware.nix, disko.nix, vm.nix
+modules/nixos/             system modules (options under `my.*`)
+  core/                    boot, nix, locale, fonts, networking, user, home-manager
+  hardware/                nvidia, audio, bluetooth
+  desktop/                 hyprland, greetd, theme (stylix), apps
+  dev/                     tools, flox, podman/libvirt
+  profiles/                common, desktop, development, media (bundles of the above)
+modules/home/              home-manager modules (options under `my.*`)
+  shell/                   zsh, starship, fzf (+fzf-git), atuin, zoxide, direnv, cli tools
+  terminal/                ghostty, kitty
+  dev/                     git + difftastic, lazygit, gh, neovim
+  desktop/hyprland/        Hyprland 0.57 Lua config (*.lua) + module
+  desktop/                 waybar, walker, mako/swayosd, hyprlock/hypridle, awww, ...
+home/torkel.nix            my user: which home modules are on
+assets/                    wallpaper (stylix derives the palette from the scheme, not the image)
+```
+
+Adding a module: create the file, add it to `modules/nixos/default.nix` (or `modules/home/default.nix`), then turn it on in a host or profile.
+
+## Try it in a VM
+
+```sh
+scripts/run-vm            # builds and boots shredder in a QEMU window
+```
+
+Log in as `torkel` / `test`. The VM swaps the NVIDIA driver for virtio-gpu/virgl
+(`hosts/shredder/vm.nix`) and sets `MY_VM=1`, so Hyprland uses a software cursor and
+the window's resolution, and kitty stands in for ghostty (ghostty needs GL 4.3, which virgl lacks).
+
+- On Ubuntu and other non-NixOS hosts, the script runs the VM with the distro's QEMU
+  (`apt install qemu-system-x86`), because the nix-built QEMU can't load the host GPU drivers.
+- The disk lives in `~/.local/state/nixos-vm/shredder.qcow2`. Delete it to start fresh.
+- `VM_DISPLAY=egl-headless scripts/run-vm` runs the VM without a window.
+
+## Install on shredder
+
+Target: **nvme1n1** (`nvme-KINGSTON_SFYRD2000G_50026B7686927416`). Leave nvme0n1 (Windows) and nvme3n1 (old Ubuntu) alone.
+
+```sh
+# 1. LUKS passphrase, read only while formatting
+echo -n 'your passphrase' > /tmp/secret.key
+
+# 2. Partition, format, install and write the EFI boot entry, all in one step
+sudo nix --extra-experimental-features 'nix-command flakes' \
+  run 'github:nix-community/disko/latest#disko-install' -- \
+  --flake .#shredder \
+  --disk main /dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B7686927416 \
+  --write-efi-boot-entries
+
+rm /tmp/secret.key
+```
+
+Reboot, choose "Linux Boot Manager" in the firmware boot menu, unlock LUKS, and log in
+as `torkel` with password `changeme`. Change it right away with `passwd`.
+
+Then copy this repo to `~/src/github.com/tlyng/system` on the new system.
+
+## Day to day
+
+| Command | Effect |
+|---|---|
+| `rebuild` | `nh os switch` on this repo |
+| `update` | update flake inputs and switch |
+| `nh clean all` | garbage collect (also runs automatically) |
+| `, <cmd>` | run any program from nixpkgs without installing it (comma) |
+| `flox init` / `flox activate` | per-project environments |
+
+## Hyprland keys (SUPER = mod)
+
+| Keys | Action |
+|---|---|
+| `mod Return` / `mod T` | ghostty |
+| `mod Space` / `mod P` | walker (`/` providers, `.` files, `:` emoji, `=` calc, `$` clipboard) |
+| `mod V` | clipboard history |
+| `mod B`, `mod W` / `mod shift W` | brave / firefox |
+| `mod E` / `mod shift E` | nautilus / yazi |
+| `mod Q` | close window |
+| `mod F` / `mod M` | fullscreen / maximize |
+| `mod shift Space` / `mod C` | toggle floating / center |
+| `mod h j k l` (or arrows) | focus |
+| `mod shift h j k l` | swap window |
+| `mod ctrl h/l`, `mod [ ]` | shrink/grow master width or column width |
+| `mod Tab` | promote focused window to the center (master) |
+| `mod 1..0` / `mod shift 1..0` / `mod ctrl shift 1..0` | go to workspace / move window / move window without following |
+| `mod S` / `mod alt S` | scratchpad / send window to scratchpad |
+| `Print` / `shift Print` / `mod Print` | region → satty / full screen → satty / region → clipboard |
+| `mod Escape` | lock |
+| `mod N` / `mod ctrl N` | dismiss notification / toggle do-not-disturb |
+| `mod shift C` | color picker |
+| `mod shift R` / `mod shift Q` | reload Hyprland / exit Hyprland |
+
+### Ultrawide layouts (Odyssey G9, 5120x1440)
+
+The default is master-center: a single window sits centered at 50% width, and later windows
+fill 25% stacks on the left and right. Presets apply to the current workspace only:
+
+| Keys | Layout |
+|---|---|
+| `mod alt 1` | 25 · 50 · 25 (default) |
+| `mod alt 2` | 20 · 60 · 20 |
+| `mod alt 3` | 33 · 33 · 33 |
+| `mod alt 4` | 50 \| 50, master on the left |
+| `mod alt 5` | scrolling (niri-style; `mod [ ]` steps column width through 25/33/50/67/75/100%) |
+| `mod alt 6` | dwindle |
+| `mod alt Space` | cycle through the presets |
+
+Edit `modules/home/desktop/hyprland/layouts.lua` to add or change presets.
+
+## Language profiles (`modules/home/dev/languages.nix`)
+
+`my.languages.<lang>.enable` in `home/torkel.nix` (all on when the development profile is on):
+go, rust (rustup; first run `rustup default stable`), zig, odin, c (clangd, gdb/lldb, cmake/meson,
+valgrind), python (ruff, basedpyright), typescript (tsc, LSP, biome, pnpm), lua (LSP, stylua),
+cue (+ timoni), kcl (+ LSP).
+Each includes the language server, formatter and debugger. Pin per-project versions with flox.
+
+## Neovim (LazyVim)
+
+Config: `modules/home/dev/nvim/`, symlinked to `~/.config/nvim`, so `:LazyExtras`, `:Lazy update`
+and `lazy-lock.json` changes land in git (commit them). Language servers, formatters and linters
+come from Nix (`modules/home/dev/editors.nix`); mason-lspconfig is disabled. Mason only installs
+codelldb, debugpy, js-debug-adapter and hadolint. First start installs plugins, parsers and those
+four tools in the background; give it a minute.
+
+Extras: go, rust, python (basedpyright + ruff), typescript (vtsls, eslint, prettier), clangd, cmake,
+zig, nix, json, toml, markdown, git, yaml (+ Kubernetes schemas for k8s/, manifests/, deploy/,
+clusters/, apps/, infrastructure/, *.k8s.yaml), helm, docker, dap, neotest, inc-rename,
+mini-surround, mini-hipatterns, claudecode. Odin (ols), CUE, KCL and bash are configured by hand.
+
+## AI tooling (`modules/nixos/dev/ai.nix`)
+
+The agent CLIs come from [numtide/llm-agents.nix](https://github.com/numtide/llm-agents.nix), which updates daily (`update` pulls new versions) and serves prebuilt binaries from cache.numtide.com.
+
+| Switch | What you get |
+|---|---|
+| `my.dev.ai.enable` (on) | herdr (terminal + desktop app), claude-code, codex, omp, gemini-cli, opencode, ccusage, claude-code-router, agent-browser, plus node/bun/uv for MCP servers |
+| `my.dev.ai.ides.enable` (on) | antigravity, cursor, zed |
+| `my.dev.ai.extraAgents.enable` | amp, crush, goose, qwen-code, cursor-agent, copilot-cli |
+| `my.dev.ai.local.enable` | ollama (CUDA) + open-webui on :8090; `local.models` pulls models at boot |
+
+## Theme
+
+Stylix applies `catppuccin-mocha` to GTK, Qt, terminals, waybar, hyprland, hyprlock, btop, bat
+and the rest. Change `my.desktop.theme.scheme` to any name in
+`pkgs.base16-schemes` (`ls $(nix build --print-out-paths nixpkgs#base16-schemes)/share/themes`).

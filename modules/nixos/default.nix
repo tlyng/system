@@ -1,0 +1,35 @@
+# Every module is imported; hosts switch features on with `my.*.enable`.
+{
+  imports = [
+    ./core/boot.nix
+    ./core/nix.nix
+    ./core/locale.nix
+    ./core/fonts.nix
+    ./core/networking.nix
+    ./core/user.nix
+    ./core/home-manager.nix
+    ./core/meta.nix
+
+    ./hardware/nvidia.nix
+    ./hardware/audio.nix
+    ./hardware/bluetooth.nix
+    ./hardware/zsa.nix
+    ./hardware/headset.nix
+
+    ./desktop/hyprland.nix
+    ./desktop/greetd.nix
+    ./desktop/sddm.nix
+    ./desktop/theme.nix
+    ./desktop/apps.nix
+
+    ./dev/virtualisation.nix
+    ./dev/flox.nix
+    ./dev/tools.nix
+    ./dev/ai.nix
+
+    ./profiles/common.nix
+    ./profiles/desktop.nix
+    ./profiles/development.nix
+    ./profiles/media.nix
+  ];
+}
