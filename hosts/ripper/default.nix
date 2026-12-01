@@ -19,6 +19,11 @@
     # k3s server; shredder joins as an agent
     k8s = {
       k3s.enable = true;
+      cilium = {
+        enable = true;
+        apiHost = "10.0.1.14";
+        lbPool = { start = "10.0.1.240"; stop = "10.0.1.250"; };
+      };
       longhorn = {
         enable = true;
         replicaCount = 2; # one copy on each node

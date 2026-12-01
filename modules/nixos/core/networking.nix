@@ -12,10 +12,23 @@ in
 
     services.openssh = {
       enable = true;
+      # 22 is for Forgejo's git SSH via the cluster gateway. Both ports while hosts
+      # move over (a deploy must reconnect after the switch); then 2222 only.
+      ports = [ 22 2222 ];
       settings.PasswordAuthentication = false;
       # Key-only root login where a host wants remote deploys (my.user.rootSsh)
       settings.PermitRootLogin = if config.my.user.rootSsh then "prohibit-password" else "no";
     };
+
+    # `ssh ripper`, `--target-host root@ripper`: host SSH lives on 2222
+    programs.ssh.extraConfig = ''
+      Host ripper
+        HostName 10.0.1.14
+        Port 2222
+      Host shredder
+        HostName 10.0.1.7
+        Port 2222
+    '';
 
     services.resolved.enable = true;
 

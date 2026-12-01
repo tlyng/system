@@ -24,6 +24,7 @@
         serverAddr = "https://10.0.1.14:6443";
         tokenFile = "/var/lib/rancher/k3s/token";
       };
+      cilium.enable = true; # chart and settings live on ripper
       longhorn.enable = true;
     };
     hardware.zsa.enable = true; # Voyager

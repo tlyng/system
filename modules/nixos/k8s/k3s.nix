@@ -1,4 +1,4 @@
-# k3s node. ripper is the (single) server; shredder will join later as an agent.
+# k3s node. ripper is the (single) server; shredder joins as an agent.
 { config, lib, ... }:
 let
   cfg = config.my.k8s.k3s;
@@ -38,6 +38,8 @@ in
         # kubectl as torkel (wheel) without sudo
         "--write-kubeconfig-mode=0640"
         "--write-kubeconfig-group=wheel"
+        # Ingress will be Envoy Gateway
+        "--disable=traefik"
       ];
       # Drain pods cleanly on shutdown/reboot instead of leaving them dangling
       gracefulNodeShutdown.enable = true;
@@ -52,8 +54,8 @@ in
 
     networking.firewall = {
       allowedTCPPorts = [ 10250 ] ++ lib.optional (cfg.role == "server") 6443;
-      allowedUDPPorts = [ 8472 ]; # flannel vxlan
-      trustedInterfaces = [ "cni0" "flannel.1" ];
+      allowedUDPPorts = [ 8472 ]; # vxlan between nodes (flannel or Cilium)
+      trustedInterfaces = lib.mkIf (!config.my.k8s.cilium.enable) [ "cni0" "flannel.1" ];
     };
   };
 }

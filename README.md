@@ -75,12 +75,19 @@ so `~/.config/nvim` resolves, and join the cluster:
 
 ```sh
 # k3s agent waits for this file; copy the join token from ripper
-ssh root@10.0.1.14 cat /var/lib/rancher/k3s/server/node-token \
+ssh root@ripper cat /var/lib/rancher/k3s/server/node-token \
   | sudo install -D -m 600 /dev/stdin /var/lib/rancher/k3s/token
 sudo systemctl start k3s
 ```
 
 ripper's Longhorn runs with `replicaCount = 2`, so new volumes get a copy on each machine.
+
+The cluster network is Cilium (`modules/nixos/k8s/cilium.nix`): no flannel, kube-proxy, servicelb
+or Traefik. LoadBalancer services get an IP from 10.0.1.240-250, announced on the LAN by ARP.
+Hubble UI: `kubectl -n kube-system port-forward svc/hubble-ui 12000:80`.
+
+Host SSH listens on port 2222 (22 is kept for git SSH through the cluster gateway). `ssh ripper`
+and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 
 ## Day to day
 
@@ -88,6 +95,7 @@ ripper's Longhorn runs with `replicaCount = 2`, so new volumes get a copy on eac
 |---|---|
 | `rebuild` | `nh os switch` on this repo |
 | `update` | update flake inputs and switch |
+| `nh os switch . -H ripper --target-host root@ripper` | deploy ripper from another machine |
 | `nh clean all` | garbage collect (also runs automatically) |
 | `, <cmd>` | run any program from nixpkgs without installing it (comma) |
 | `flox init` / `flox activate` | per-project environments |
