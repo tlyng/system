@@ -33,11 +33,11 @@ hl.config({
         dim_strength = 0.08,
     },
 
-    -- Ultrawide default: center master at 50% with 25% stacks either side.
-    -- A lone window sits centered instead of stretching 49" wide.
+    -- Ultrawide: center master at 50% with 25% stacks either side; a lone window
+    -- sits centered instead of stretching 49" wide. Otherwise master left, 55%.
     master = {
-        orientation = "center",
-        mfact = 0.5,
+        orientation = vars.ultrawide and "center" or "left",
+        mfact = vars.ultrawide and 0.5 or 0.55,
         slave_count_for_center_master = 0,
         always_keep_position = true,
         new_status = "slave",

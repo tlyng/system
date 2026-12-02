@@ -4,6 +4,16 @@ let
 
   toLua = lib.generators.toLua { };
 
+  # Wider than 21:9 (e.g. the G9's 32:9): centered-master layout presets
+  isUltrawide =
+    m:
+    let
+      res = lib.splitString "x" (lib.head (lib.splitString "@" m.mode));
+    in
+    m.mode != "preferred"
+    && lib.length res == 2
+    && lib.toInt (lib.elemAt res 0) * 10 >= lib.toInt (lib.elemAt res 1) * 23;
+
   # Generated from host config; the hand-written .lua files `require("vars")`
   vars = ''
     return ${toLua {
@@ -12,6 +22,7 @@ let
       fileManager = "nautilus";
       launcher = "walker";
       shell = osConfig.my.desktop.hyprland.shell; # caelestia | classic (binds.lua)
+      ultrawide = lib.any isUltrawide osConfig.my.monitors; # layouts.lua, settings.lua
       kbLayout = osConfig.my.locale.kbLayout;
       kbOptions = osConfig.my.locale.kbOptions;
       monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;

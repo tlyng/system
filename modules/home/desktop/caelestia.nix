@@ -91,7 +91,7 @@ in
     home.file."Pictures/Wallpapers/${wallpaperName}".source = wallpaper;
     systemd.user.services.caelestia-wallpaper = {
       Unit = {
-        Description = "Set the initial Caelestia wallpaper";
+        Description = "Initial Caelestia wallpaper and colour scheme";
         After = [ "caelestia.service" ];
         Requires = [ "caelestia.service" ];
         PartOf = [ "caelestia.service" ];
@@ -100,13 +100,22 @@ in
         Type = "oneshot";
         RemainAfterExit = true;
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
-        # Only while the shell still shows nothing or its built-in default: a
-        # wallpaper picked in the shell sticks
+        # Wallpaper: only while the shell still shows nothing or its built-in
+        # default, so a wallpaper picked in the shell sticks.
+        # Scheme: once per user, switch from the CLI's default (catppuccin mocha,
+        # dark only) to `dynamic`, generated from the wallpaper (light and dark).
         ExecStart = toString (
-          pkgs.writeShellScript "caelestia-initial-wallpaper" ''
-            current=$(cat "''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt" 2>/dev/null || true)
-            case "$current" in "" | */share/caelestia-shell/assets/*) ;; *) exit 0 ;; esac
-            exec ${lib.getExe' config.programs.caelestia.cli.package "caelestia"} wallpaper -f ${wallpaperDir}/${wallpaperName}
+          pkgs.writeShellScript "caelestia-initial-setup" ''
+            caelestia=${lib.getExe' config.programs.caelestia.cli.package "caelestia"}
+            state="''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia"
+            current=$(cat "$state/wallpaper/path.txt" 2>/dev/null || true)
+            case "$current" in
+              "" | */share/caelestia-shell/assets/*)
+                $caelestia wallpaper -f ${wallpaperDir}/${wallpaperName} ;;
+            esac
+            if [ ! -e "$state/.nix-scheme-dynamic" ]; then
+              $caelestia scheme set -n dynamic && touch "$state/.nix-scheme-dynamic"
+            fi
           ''
         );
       };

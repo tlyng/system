@@ -1,4 +1,4 @@
--- Layout presets tuned for a 32:9 ultrawide (Samsung Odyssey G9 OLED 49").
+-- Layout presets. On a 32:9 ultrawide (Samsung Odyssey G9 OLED 49", vars.ultrawide):
 --
 --   SUPER ALT 1   25 · 50 · 25   master centered, stacks left and right (default)
 --   SUPER ALT 2   20 · 60 · 20   wider center
@@ -6,20 +6,37 @@
 --   SUPER ALT 4   50 | 50        master left, stack right
 --   SUPER ALT 5   scrolling      niri-style columns (25/33/50/67/75/100%)
 --   SUPER ALT 6   dwindle        classic binary splits
+--
+-- On other screens (laptops):
+--
+--   SUPER ALT 1   55 | 45        master left, stack right (default)
+--   SUPER ALT 2   scrolling
+--   SUPER ALT 3   dwindle
+--
 --   SUPER ALT Space               cycle presets
 --
 -- Presets apply to the active workspace only.
 
+local vars = require("vars")
+
 local M = {}
 
-M.presets = {
-    { name = "25 · 50 · 25", layout = "master", orientation = "center", mfact = 0.50 },
-    { name = "20 · 60 · 20", layout = "master", orientation = "center", mfact = 0.60 },
-    { name = "33 · 33 · 33", layout = "master", orientation = "center", mfact = 0.34 },
-    { name = "50 | 50", layout = "master", orientation = "left", mfact = 0.50 },
-    { name = "scrolling", layout = "scrolling" },
-    { name = "dwindle", layout = "dwindle" },
-}
+if vars.ultrawide then
+    M.presets = {
+        { name = "25 · 50 · 25", layout = "master", orientation = "center", mfact = 0.50 },
+        { name = "20 · 60 · 20", layout = "master", orientation = "center", mfact = 0.60 },
+        { name = "33 · 33 · 33", layout = "master", orientation = "center", mfact = 0.34 },
+        { name = "50 | 50", layout = "master", orientation = "left", mfact = 0.50 },
+        { name = "scrolling", layout = "scrolling" },
+        { name = "dwindle", layout = "dwindle" },
+    }
+else
+    M.presets = {
+        { name = "55 | 45", layout = "master", orientation = "left", mfact = 0.55 },
+        { name = "scrolling", layout = "scrolling" },
+        { name = "dwindle", layout = "dwindle" },
+    }
+end
 
 local current = {} -- workspace id -> preset index
 local rules = {} -- workspace id -> workspace rule handle
