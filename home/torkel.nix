@@ -1,6 +1,9 @@
 { osConfig, ... }:
 let
   desktop = osConfig.my.desktop.hyprland.enable;
+  # Desktop shell: everything Caelestia replaces is only on with the classic one
+  classic = desktop && osConfig.my.desktop.hyprland.shell == "classic";
+  caelestia = desktop && osConfig.my.desktop.hyprland.shell == "caelestia";
   dev = osConfig.my.profiles.development.enable;
 in
 {
@@ -25,11 +28,12 @@ in
 
     terminal.enable = desktop;
     hyprland.enable = desktop;
-    waybar.enable = desktop;
-    walker.enable = desktop;
-    notifications.enable = desktop;
-    lock.enable = desktop;
-    desktopExtras.enable = desktop;
+    waybar.enable = classic;
+    walker.enable = classic;
+    notifications.enable = classic;
+    lock.enable = classic;
+    caelestia.enable = caelestia;
+    desktopExtras.enable = desktop; # its wallpaper part only with the classic shell
   };
 
   home.stateVersion = osConfig.system.stateVersion;

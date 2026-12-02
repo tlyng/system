@@ -1,0 +1,125 @@
+# Caelestia (https://github.com/caelestia-dots/shell): a Quickshell desktop shell that
+# replaces waybar, walker, mako/swayosd, hyprlock/hypridle and awww in one program.
+# Chosen per host with my.desktop.hyprland.shell; the Hyprland binds follow it
+# (vars.shell, see hyprland/binds.lua).
+#
+# Colours: Stylix stays in charge of GTK, Qt, terminals and Hyprland; the CLI's own
+# theming of those is switched off below. The shell itself takes its Material You
+# scheme from the wallpaper (the same Tokyo Night image).
+{ config, lib, pkgs, osConfig, inputs, ... }:
+let
+  cfg = config.my.caelestia;
+  wallpaper = osConfig.stylix.image;
+  wallpaperDir = "${config.xdg.dataHome}/wallpapers";
+  wallpaperName = "tokyo-night.png";
+in
+{
+  imports = [ inputs.caelestia-shell.homeManagerModules.default ];
+
+  options.my.caelestia.enable = lib.mkEnableOption "Caelestia desktop shell";
+
+  config = lib.mkIf cfg.enable {
+    programs.caelestia = {
+      enable = true;
+      systemd.enable = true; # runs on hyprland-session.target
+
+      settings = {
+        general = {
+          apps = {
+            terminal = [ "ghostty" ];
+            audio = [ "pavucontrol" ];
+            playback = [ "mpv" ];
+            explorer = [ "nautilus" ];
+          };
+          # Same as the classic shell's hypridle: lock after 10 min, panel off a
+          # minute later (OLED burn-in), lock before sleep
+          idle = {
+            lockBeforeSleep = true;
+            inhibitWhenAudio = true;
+            timeouts = [
+              {
+                timeout = 600;
+                idleAction = "lock";
+              }
+              {
+                timeout = 660;
+                idleAction = "dpms off";
+                returnAction = "dpms on";
+              }
+            ];
+          };
+        };
+        services.sensorUnits = "Celsius";
+        # The defaults assume other tools (`logout`, `hibernate`); Hyprland uses the
+        # Lua dispatcher syntax
+        session.commands = {
+          logout = [ "hyprctl" "dispatch" "hl.dsp.exit()" ];
+          shutdown = [ "systemctl" "poweroff" ];
+          hibernate = [ "systemctl" "hibernate" ];
+          reboot = [ "systemctl" "reboot" ];
+        };
+        paths.wallpaperDir = wallpaperDir;
+      };
+
+      cli = {
+        enable = true;
+        # Leave GTK/Qt/terminals/Hyprland and other apps to Stylix; only fuzzel
+        # (clipboard/emoji picker, not themed by Stylix here) follows the shell
+        settings.theme = {
+          enableTerm = false;
+          enableHypr = false;
+          enableDiscord = false;
+          enableSpicetify = false;
+          enablePandora = false;
+          enableFuzzel = true;
+          enableBtop = false;
+          enableNvtop = false;
+          enableHtop = false;
+          enableGtk = false;
+          enableQt = false;
+          enableWarp = false;
+          enableChromium = false;
+          enableZed = false;
+          enableCava = false;
+        };
+      };
+    };
+
+    # The shell's wallpaper picker lists this folder; start with the Stylix image
+    xdg.dataFile."wallpapers/${wallpaperName}".source = wallpaper;
+    systemd.user.services.caelestia-wallpaper = {
+      Unit = {
+        Description = "Set the Caelestia wallpaper";
+        After = [ "caelestia.service" ];
+        Requires = [ "caelestia.service" ];
+        PartOf = [ "caelestia.service" ];
+      };
+      Service = {
+        Type = "oneshot";
+        RemainAfterExit = true; # rerun when the image changes
+        ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
+        ExecStart = "${lib.getExe' config.programs.caelestia.cli.package "caelestia"} wallpaper -f ${wallpaperDir}/${wallpaperName}";
+      };
+      Install.WantedBy = [ "caelestia.service" ];
+    };
+
+    # Clipboard history for `caelestia clipboard` (SUPER V)
+    services.cliphist = {
+      enable = true;
+      allowImages = true;
+    };
+
+    fonts.fontconfig.enable = true;
+    home.packages = with pkgs; [
+      # fonts the shell's default config uses
+      material-symbols
+      rubik
+      nerd-fonts.caskaydia-cove
+      # tools the shell and CLI call
+      fuzzel
+      swappy
+      lm_sensors
+      pavucontrol
+    ];
+  };
+}

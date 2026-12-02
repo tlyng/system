@@ -11,6 +11,7 @@ let
       browser = "brave";
       fileManager = "nautilus";
       launcher = "walker";
+      shell = osConfig.my.desktop.hyprland.shell; # caelestia | classic (binds.lua)
       kbLayout = osConfig.my.locale.kbLayout;
       kbOptions = osConfig.my.locale.kbOptions;
       monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;

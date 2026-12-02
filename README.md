@@ -19,7 +19,7 @@ modules/home/              home-manager modules (options under `my.*`)
   terminal/                ghostty, kitty
   dev/                     git + difftastic, lazygit, gh, neovim
   desktop/hyprland/        Hyprland 0.57 Lua config (*.lua) + module
-  desktop/                 waybar, walker, mako/swayosd, hyprlock/hypridle, awww, ...
+  desktop/                 caelestia shell, or waybar, walker, mako/swayosd, hyprlock/hypridle, awww, ...
 home/torkel.nix            my user: which home modules are on
 assets/                    wallpaper (stylix derives the palette from the scheme, not the image)
 ```
@@ -138,6 +138,22 @@ and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 | `flox init` / `flox activate` | per-project environments |
 
 ## Hyprland keys (SUPER = mod)
+
+The desktop shell is chosen per host with `my.desktop.hyprland.shell`: `caelestia`
+(default; [Caelestia](https://github.com/caelestia-dots/shell) does bar, launcher,
+notifications, OSD, lock, idle and wallpaper) or `classic` (waybar, walker, mako/swayosd,
+hyprlock/hypridle, awww). Keys that differ:
+
+| Keys | caelestia | classic |
+|---|---|---|
+| `mod Space` / `mod P` | launcher (`>` for actions: `>wallpaper`, `>scheme`, ...) | walker |
+| `mod V` / `mod .` | clipboard history / emoji (fuzzel) | walker clipboard / symbols |
+| `mod Escape` | lock | lock |
+| `mod shift Escape` | power menu | – |
+| `mod N` / `mod shift N` | sidebar (notifications) / clear notifications | dismiss / dismiss all |
+| `mod A` | dashboard | – |
+| `mod ctrl alt R` | restart the shell | – |
+
 
 | Keys | Action |
 |---|---|

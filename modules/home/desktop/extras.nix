@@ -1,6 +1,7 @@
 { config, lib, pkgs, osConfig, ... }:
 let
   cfg = config.my.desktopExtras;
+  classicShell = osConfig.my.desktop.hyprland.shell == "classic";
   nightTemperature = 4000;
 
   # SUPER ALT N. hyprsunset keeps reporting the stored temperature after
@@ -22,8 +23,9 @@ in
   options.my.desktopExtras.enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
 
   config = lib.mkIf cfg.enable ({
-    services.awww.enable = true;
-    systemd.user.services.wallpaper = {
+    # Wallpaper via awww with the classic shell; Caelestia draws its own
+    services.awww.enable = classicShell;
+    systemd.user.services.wallpaper = lib.mkIf classicShell {
       Unit = {
         Description = "Set wallpaper with awww";
         After = [ "awww.service" ];

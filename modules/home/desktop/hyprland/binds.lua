@@ -6,6 +6,11 @@ local function key(k)
     return mod .. " + " .. k
 end
 local exec = hl.dsp.exec_cmd
+local caelestia = vars.shell == "caelestia"
+-- Caelestia's actions are Hyprland global shortcuts it registers ("caelestia:<name>")
+local shell = function(name)
+    return hl.dsp.global("caelestia:" .. name)
+end
 
 -- ghostty needs GL 4.3, which virgl can't provide; use kitty inside the VM
 if os.getenv("MY_VM") then
@@ -15,25 +20,45 @@ end
 ---- Apps ----
 hl.bind(key("RETURN"), exec(vars.terminal))
 hl.bind(key("T"), exec(vars.terminal))
-hl.bind(key("SPACE"), exec(vars.launcher))
-hl.bind(key("P"), exec(vars.launcher))
+if caelestia then
+    hl.bind(key("SPACE"), shell("launcher"))
+    hl.bind(key("P"), shell("launcher"))
+else
+    hl.bind(key("SPACE"), exec(vars.launcher))
+    hl.bind(key("P"), exec(vars.launcher))
+end
 hl.bind(key("B"), exec(vars.browser))
 hl.bind(key("W"), exec(vars.browser))
 hl.bind(key("SHIFT + W"), exec("firefox"))
 hl.bind(key("E"), exec(vars.fileManager))
 hl.bind(key("SHIFT + E"), exec(vars.terminal .. " -e yazi"))
 hl.bind(key("SHIFT + B"), exec(vars.terminal .. " -e btop"))
-hl.bind(key("V"), exec("walker --provider clipboard"))
-hl.bind(key("PERIOD"), exec("walker --provider symbols"))
+if caelestia then
+    hl.bind(key("V"), exec("pkill fuzzel || caelestia clipboard"))
+    hl.bind(key("PERIOD"), exec("pkill fuzzel || caelestia emoji -p"))
+else
+    hl.bind(key("V"), exec("walker --provider clipboard"))
+    hl.bind(key("PERIOD"), exec("walker --provider symbols"))
+end
 hl.bind(key("SHIFT + C"), exec("hyprpicker -a"))
 
 ---- Session ----
-hl.bind(key("ESCAPE"), exec("loginctl lock-session"))
 hl.bind(key("SHIFT + Q"), hl.dsp.exit())
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config())
-hl.bind(key("N"), exec("makoctl dismiss"))
-hl.bind(key("SHIFT + N"), exec("makoctl dismiss --all"))
-hl.bind(key("CTRL + N"), exec("makoctl mode -t do-not-disturb"))
+if caelestia then
+    hl.bind(key("ESCAPE"), shell("lock"))
+    hl.bind(key("SHIFT + ESCAPE"), shell("session")) -- power menu
+    hl.bind(key("N"), shell("sidebar")) -- notifications and quick settings
+    hl.bind(key("SHIFT + N"), shell("clearNotifs"), { locked = true })
+    hl.bind(key("A"), shell("showall")) -- dashboard and all panels
+    -- Restart the shell (e.g. after it crashed)
+    hl.bind(key("CTRL + ALT + R"), exec("systemctl --user restart caelestia"))
+else
+    hl.bind(key("ESCAPE"), exec("loginctl lock-session"))
+    hl.bind(key("N"), exec("makoctl dismiss"))
+    hl.bind(key("SHIFT + N"), exec("makoctl dismiss --all"))
+    hl.bind(key("CTRL + N"), exec("makoctl mode -t do-not-disturb"))
+end
 hl.bind(key("ALT + N"), exec("nightlight-toggle")) -- night light (hyprsunset) on/off
 
 ---- Screenshots / recording ----
@@ -101,14 +126,29 @@ hl.bind(key("SLASH"), hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(key("S"), hl.dsp.workspace.toggle_special("scratch"))
 hl.bind(key("ALT + S"), hl.dsp.window.move({ workspace = "special:scratch" }))
 
----- Media keys (swayosd shows the OSD) ----
-hl.bind("XF86AudioRaiseVolume", exec("swayosd-client --output-volume raise"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", exec("swayosd-client --output-volume lower"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", exec("swayosd-client --output-volume mute-toggle"), { locked = true })
-hl.bind("XF86AudioMicMute", exec("swayosd-client --input-volume mute-toggle"), { locked = true })
-hl.bind("XF86MonBrightnessUp", exec("swayosd-client --brightness raise"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", exec("swayosd-client --brightness lower"), { locked = true, repeating = true })
-hl.bind("XF86AudioNext", exec("playerctl next"), { locked = true })
-hl.bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
-hl.bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPause", exec("playerctl play-pause"), { locked = true })
+---- Media keys (OSD: Caelestia or swayosd) ----
+if caelestia then
+    local lr = { locked = true, repeating = true }
+    hl.bind("XF86AudioRaiseVolume", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), lr)
+    hl.bind("XF86AudioLowerVolume", exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), lr)
+    hl.bind("XF86AudioMute", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+    hl.bind("XF86AudioMicMute", exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+    hl.bind("XF86MonBrightnessUp", shell("brightnessUp"), { locked = true })
+    hl.bind("XF86MonBrightnessDown", shell("brightnessDown"), { locked = true })
+    hl.bind("XF86AudioNext", shell("mediaNext"), { locked = true })
+    hl.bind("XF86AudioPrev", shell("mediaPrev"), { locked = true })
+    hl.bind("XF86AudioPlay", shell("mediaToggle"), { locked = true })
+    hl.bind("XF86AudioPause", shell("mediaToggle"), { locked = true })
+    hl.bind("XF86AudioStop", shell("mediaStop"), { locked = true })
+else
+    hl.bind("XF86AudioRaiseVolume", exec("swayosd-client --output-volume raise"), { locked = true, repeating = true })
+    hl.bind("XF86AudioLowerVolume", exec("swayosd-client --output-volume lower"), { locked = true, repeating = true })
+    hl.bind("XF86AudioMute", exec("swayosd-client --output-volume mute-toggle"), { locked = true })
+    hl.bind("XF86AudioMicMute", exec("swayosd-client --input-volume mute-toggle"), { locked = true })
+    hl.bind("XF86MonBrightnessUp", exec("swayosd-client --brightness raise"), { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessDown", exec("swayosd-client --brightness lower"), { locked = true, repeating = true })
+    hl.bind("XF86AudioNext", exec("playerctl next"), { locked = true })
+    hl.bind("XF86AudioPrev", exec("playerctl previous"), { locked = true })
+    hl.bind("XF86AudioPlay", exec("playerctl play-pause"), { locked = true })
+    hl.bind("XF86AudioPause", exec("playerctl play-pause"), { locked = true })
+end

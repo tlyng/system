@@ -5,6 +5,15 @@ in
 {
   options.my.desktop.hyprland.enable = lib.mkEnableOption "Hyprland (system side; user config lives in modules/home)";
 
+  # Which desktop shell runs on top of Hyprland (read by home/<user>.nix):
+  #   caelestia: Caelestia (Quickshell) does bar, launcher, notifications, OSD,
+  #              lock screen, idle and wallpaper
+  #   classic:   waybar + walker + mako/swayosd + hyprlock/hypridle + awww
+  options.my.desktop.hyprland.shell = lib.mkOption {
+    type = lib.types.enum [ "caelestia" "classic" ];
+    default = "caelestia";
+  };
+
   # Host-level monitor layout, rendered into hyprland.lua by the home module
   options.my.monitors = lib.mkOption {
     type = lib.types.listOf (

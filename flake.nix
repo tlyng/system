@@ -40,6 +40,13 @@
 
     # AI coding agents, updated daily. Not following nixpkgs so we hit cache.numtide.com
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Caelestia: Quickshell-based desktop shell (bar, launcher, notifications, lock,
+    # idle, wallpaper). Built locally either way (git Quickshell isn't cached).
+    caelestia-shell = {
+      url = "github:caelestia-dots/shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:

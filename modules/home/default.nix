@@ -12,6 +12,7 @@
     ./desktop/walker.nix
     ./desktop/notifications.nix
     ./desktop/lock.nix
+    ./desktop/caelestia.nix
     ./desktop/extras.nix
   ];
 }
