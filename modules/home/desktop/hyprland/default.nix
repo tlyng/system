@@ -18,7 +18,7 @@ let
   vars = ''
     return ${toLua {
       terminal = "ghostty";
-      browser = "brave";
+      browser = "zen-beta"; # Zen (desktop apps)
       fileManager = "nautilus";
       launcher = "walker";
       shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia | classic (binds.lua)

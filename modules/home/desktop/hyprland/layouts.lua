@@ -6,9 +6,6 @@
 --   SUPER ALT 4   50 | 50        master left, stack right
 --   SUPER ALT 5   scrolling      niri-style columns (25/33/50/67/75/100%)
 --   SUPER ALT 6   dwindle        classic binary splits
---   SUPER ALT 7   33 · 33 · 17 · 17   four columns, left to right: every window is a
---                                    master, side by side (orientation top). Windows
---                                    opened later go to a row below; press again.
 --
 -- On other screens (laptops):
 --
@@ -32,7 +29,6 @@ if vars.ultrawide then
         { name = "50 | 50", layout = "master", orientation = "left", mfact = 0.50 },
         { name = "scrolling", layout = "scrolling" },
         { name = "dwindle", layout = "dwindle" },
-        { name = "33 · 33 · 17 · 17", layout = "master", orientation = "top", mfact = 1 / 3, columns = { 1 / 3, 1 / 3, 1 / 6, 1 / 6 } },
     }
 else
     M.presets = {
@@ -44,85 +40,6 @@ end
 
 local current = {} -- workspace id -> preset index
 local rules = {} -- workspace id -> workspace rule handle
-
--- Tiled windows of a workspace, left to right (then top to bottom)
-local function tiled(ws)
-    local list = {}
-    for _, w in ipairs(hl.get_workspace_windows(ws) or {}) do
-        if not w.floating and not w.hidden then
-            table.insert(list, w)
-        end
-    end
-    table.sort(list, function(a, b)
-        if a.at.x ~= b.at.x then
-            return a.at.x < b.at.x
-        end
-        return a.at.y < b.at.y
-    end)
-    return list
-end
-
-local function layoutmsg(msg)
-    hl.dispatch(hl.dsp.layout(msg))
-end
-
--- Master layout with orientation top: the masters are the windows in the top row
-local function masters_in_top_row(windows)
-    local top, count = math.huge, 0
-    for _, w in ipairs(windows) do
-        top = math.min(top, w.at.y)
-    end
-    for _, w in ipairs(windows) do
-        if w.at.y == top then
-            count = count + 1
-        end
-    end
-    return count
-end
-
--- Number of master windows: all of them (columns preset) or one (the others).
--- Counted with orientation top, so removemaster/addmaster never run out of windows.
-local function set_masters(ws, all)
-    layoutmsg("orientationtop")
-    local windows = tiled(ws)
-    local masters = masters_in_top_row(windows)
-    if #windows < 2 then
-        return
-    end
-    if all then
-        for _ = masters + 1, #windows do
-            layoutmsg("addmaster")
-        end
-    else
-        for _ = 2, masters do
-            layoutmsg("removemaster")
-        end
-    end
-end
-
--- Columns side by side (all masters, orientation top): resize each window but the
--- last, left to right, to its share of the width; the window to its right gives or
--- takes the difference (smart_resizing), so the last ends up with what is left.
-local function set_column_widths(ws, widths)
-    local focused = hl.get_active_window()
-    local windows = tiled(ws)
-    local total = 0
-    for _, w in ipairs(windows) do
-        total = total + w.size.x
-    end
-    for i = 1, #windows - 1 do
-        local width = widths[i]
-        if not width then
-            break
-        end
-        local w = windows[i]
-        hl.dispatch(hl.dsp.focus({ window = w }))
-        hl.dispatch(hl.dsp.window.resize({ x = math.floor(width * total - w.size.x), y = 0, relative = true }))
-    end
-    if focused then
-        hl.dispatch(hl.dsp.focus({ window = focused }))
-    end
-end
 
 local function notify(text)
     hl.exec_cmd("notify-send -a hyprland -t 1200 -h string:x-canonical-private-synchronous:layout 'Layout' '" .. text .. "'")
@@ -154,12 +71,8 @@ function M.apply(index)
     set_workspace_layout(ws, preset.layout)
 
     if preset.layout == "master" then
-        set_masters(ws, preset.columns ~= nil)
-        layoutmsg("orientation" .. preset.orientation)
-        layoutmsg("mfact exact " .. preset.mfact)
-        if preset.columns then
-            set_column_widths(ws, preset.columns)
-        end
+        hl.dispatch(hl.dsp.layout("orientation" .. preset.orientation))
+        hl.dispatch(hl.dsp.layout("mfact exact " .. preset.mfact))
     end
 
     current[ws.id] = index

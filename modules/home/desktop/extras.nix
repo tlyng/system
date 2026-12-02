@@ -110,9 +110,10 @@ in
     xdg.mimeApps = {
       enable = true;
       defaultApplications = {
-        "text/html" = "brave-browser.desktop";
-        "x-scheme-handler/http" = "brave-browser.desktop";
-        "x-scheme-handler/https" = "brave-browser.desktop";
+        "text/html" = "zen-beta.desktop";
+        "application/xhtml+xml" = "zen-beta.desktop";
+        "x-scheme-handler/http" = "zen-beta.desktop";
+        "x-scheme-handler/https" = "zen-beta.desktop";
         "inode/directory" = "org.gnome.Nautilus.desktop";
         "application/pdf" = "org.pwmt.zathura.desktop";
         "image/png" = "imv.desktop";

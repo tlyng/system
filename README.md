@@ -164,7 +164,7 @@ awww). Keys that differ:
 | `mod Return` / `mod T` | ghostty |
 | `mod Space` / `mod P` | walker (`/` providers, `.` files, `:` emoji, `=` calc, `$` clipboard) |
 | `mod V` | clipboard history |
-| `mod B`, `mod W` / `mod shift W` | brave / firefox |
+| `mod B`, `mod W` / `mod shift W` | zen (default browser) / firefox |
 | `mod E` / `mod shift E` | nautilus / yazi |
 | `mod Q` | close window |
 | `mod F` / `mod M` | fullscreen / maximize |
@@ -199,7 +199,6 @@ fill 25% stacks on the left and right. Presets apply to the current workspace on
 | `mod alt 4` | 50 \| 50, master on the left |
 | `mod alt 5` | scrolling (niri-style; `mod [ ]` steps column width through 25/33/50/67/75/100%) |
 | `mod alt 6` | dwindle |
-| `mod alt 7` | 33 · 33 · 17 · 17: four columns, left to right (master; new windows go to a row below, press again) |
 | `mod alt Space` | cycle through the presets |
 
 Edit `modules/home/desktop/hyprland/layouts.lua` to add or change presets.

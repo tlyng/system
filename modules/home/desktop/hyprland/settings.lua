@@ -43,8 +43,6 @@ hl.config({
         new_status = "slave",
         new_on_top = false,
         smart_resizing = true,
-        -- lets every window become a master (the 33 · 33 · 17 · 17 columns preset)
-        allow_small_split = true,
     },
 
     -- Niri-style scrolling, the second layout preset (SUPER ALT 5)
