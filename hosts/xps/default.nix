@@ -22,7 +22,8 @@
     hardware.nvidia = {
       enable = true; # Turing: open kernel module (the default)
       prime = {
-        offload = true; # run on the dGPU with `nvidia-offload <cmd>`
+        offload = true; # `nvidia-offload <cmd>` (games get it automatically)
+        primary = "nvidia"; # Hyprland renders on the GTX 1650 Ti (the iGPU felt sluggish)
         intelBusId = "PCI:0:2:0"; # lspci 00:02.0
         nvidiaBusId = "PCI:1:0:0"; # lspci 01:00.0
       };
