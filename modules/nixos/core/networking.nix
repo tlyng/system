@@ -30,7 +30,7 @@ in
         HostName 10.0.1.7
         Port 2222
       Host xps
-        HostName 10.0.1.149
+        HostName 10.0.1.148
         Port 2222
     '';
 
