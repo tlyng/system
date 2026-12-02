@@ -10,6 +10,10 @@
       card and `nvidia.com/gpu.shared` = slice. Idea: 4090 whole (note: shredder's desktop
       always shares it), 1080 Ti shared.
 - [ ] zot `http.auth.sessionHashKey` (hand-made secret) so UI logins survive restarts.
+- [x] Kata Containers + Cloud Hypervisor: RuntimeClass `kata-clh` (phase 1).
+- [ ] Kata phase 2: run the Forgejo runner's privileged Docker-in-Docker inside `kata-clh`.
+      Docker's overlay storage doesn't work on virtio-fs, so give dind a Longhorn volume in
+      block mode (Kata passes it into the VM as a disk) and format/mount it inside.
 
 ## CI (git.tlyng.no/ci)
 
