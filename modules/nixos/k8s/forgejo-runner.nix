@@ -70,6 +70,8 @@ in
         "go:docker://oci.tlyng.no/ci/go:latest"
         "release:docker://oci.tlyng.no/ci/release:latest"
         "go-release:docker://oci.tlyng.no/ci/go-release:latest"
+        "rust:docker://oci.tlyng.no/ci/rust:latest"
+        "rust-release:docker://oci.tlyng.no/ci/rust-release:latest"
       ];
       description = "`runs-on` names and the image each runs in.";
     };

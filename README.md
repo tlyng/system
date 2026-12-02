@@ -105,7 +105,7 @@ must be changed:
 
 Forgejo Actions run on `modules/nixos/k8s/forgejo-runner.nix`: one runner pod on ripper with a
 privileged Docker-in-Docker sidecar, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest`,
-`ubuntu-24.04`, or the images from git.tlyng.no/ci/images: `base`, `go`, `release`, `go-release`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
+`ubuntu-24.04`, or the images from git.tlyng.no/ci/images: `base`, `go`, `rust`, `release`, `go-release`, `rust-release`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
 with a hand-made secret; the one-time commands are at the top of that file.
 
 zot (`modules/nixos/k8s/zot.nix`): OCI registry at https://oci.tlyng.no (web UI there too), login
