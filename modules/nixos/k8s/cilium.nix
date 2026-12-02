@@ -53,6 +53,10 @@ in
       extraFieldDefinitions.spec.bootstrap = true;
       values = {
         kubeProxyReplacement = true;
+        # Service IPs are translated per packet at the pod's interface, not by hooking
+        # connect() in the pod's cgroup: sockets inside Kata VMs (kata-clh) never pass
+        # through the host's socket hooks, so services were unreachable from them
+        socketLB.hostNamespaceOnly = true;
         k8sServiceHost = cfg.apiHost;
         k8sServicePort = 6443;
         ipam.mode = "kubernetes"; # use the pod CIDRs k3s assigns each node (10.42.x.0/24)
