@@ -10,7 +10,14 @@
 # Colours: Stylix's Noctalia target sets fonts, opacity and the starting wallpaper
 # (the Stylix image); its colours are off, so the shell's scheme comes from the
 # wallpaper (Material You), like Caelestia's dynamic scheme.
-{ config, lib, pkgs, osConfig, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  options,
+  osConfig,
+  ...
+}:
 let
   cfg = config.my.noctalia;
   wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
@@ -36,75 +43,81 @@ in
 {
   options.my.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell";
 
-  config = lib.mkIf cfg.enable {
-    programs.noctalia = {
-      enable = true;
-      systemd.enable = true; # on graphical-session.target
+  # Stylix's home-manager options only exist where Stylix is on (not on servers)
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      (lib.optionalAttrs (options ? stylix) {
+        stylix.targets.noctalia = {
+          colors.enable = false;
+          polarity.enable = false;
+        };
+      })
+      {
+        programs.noctalia = {
+          enable = true;
+          systemd.enable = true; # on graphical-session.target
 
-      settings = {
-        theme = {
-          mode = "dark";
-          source = "wallpaper";
-        };
-        wallpaper = {
-          # Searched recursively: includes the cloned collection from desktopExtras
-          directory = wallpaperDir;
-        };
-        plugins.enabled = [
-          overview
-          claudeSessions
-          spotifyMedia
-        ];
-        # Noctalia's default bar with the plugin widgets; spotify-media replaces the
-        # media widget
-        bar.default = {
-          start = [
-            "launcher"
-            "wallpaper"
-            "workspaces"
-            "${overview}:widget"
-          ];
-          center = [ "clock" ];
-          end = [
-            "${claudeSessions}:bar"
-            "${spotifyMedia}:bar"
-            "tray"
-            "notifications"
-            "clipboard"
-            "network"
-            "bluetooth"
-            "volume"
-            "brightness"
-            "battery"
-            "control-center"
-            "session"
-          ];
-        };
-        # Same as the other shells: lock after 10 min, panel off a minute later
-        # (OLED burn-in). Locking before suspend is on by default.
-        idle.behavior = {
-          lock = {
-            timeout = 600;
-            action = "lock";
-            enabled = true;
+          settings = {
+            theme = {
+              mode = "dark";
+              source = "wallpaper";
+            };
+            wallpaper = {
+              # Searched recursively: includes the cloned collection from desktopExtras
+              directory = wallpaperDir;
+            };
+            plugins.enabled = [
+              overview
+              claudeSessions
+              spotifyMedia
+            ];
+            # Noctalia's default bar with the plugin widgets; spotify-media replaces the
+            # media widget
+            bar.default = {
+              start = [
+                "launcher"
+                "wallpaper"
+                "workspaces"
+                "${overview}:widget"
+              ];
+              center = [ "clock" ];
+              end = [
+                "${claudeSessions}:bar"
+                "${spotifyMedia}:bar"
+                "tray"
+                "notifications"
+                "clipboard"
+                "network"
+                "bluetooth"
+                "volume"
+                "brightness"
+                "battery"
+                "control-center"
+                "session"
+              ];
+            };
+            # Same as the other shells: lock after 10 min, panel off a minute later
+            # (OLED burn-in). Locking before suspend is on by default.
+            idle.behavior = {
+              lock = {
+                timeout = 600;
+                action = "lock";
+                enabled = true;
+              };
+              screen-off = {
+                timeout = 660;
+                action = "screen_off";
+                enabled = true;
+              };
+            };
           };
-          screen-off = {
-            timeout = 660;
-            action = "screen_off";
-            enabled = true;
-          };
         };
-      };
-    };
 
-    stylix.targets.noctalia = {
-      colors.enable = false;
-      polarity.enable = false;
-    };
+        home.packages = pluginPackages;
 
-    home.packages = pluginPackages;
-
-    # The Stylix image, also in the picker
-    home.file."Pictures/Wallpapers/${wallpaperName}".source = osConfig.stylix.image;
-  };
+        # The Stylix image, also in the picker
+        home.file."Pictures/Wallpapers/${wallpaperName}".source = osConfig.stylix.image;
+      }
+    ]
+  );
 }
