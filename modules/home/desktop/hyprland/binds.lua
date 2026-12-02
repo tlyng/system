@@ -71,6 +71,7 @@ elseif noctalia then
     hl.bind(key("SHIFT + N"), noc("notification-clear-active"), { locked = true })
     hl.bind(key("CTRL + N"), noc("notification-dnd-toggle"))
     hl.bind(key("A"), noc("panel-toggle wallpaper"))
+    hl.bind(key("O"), noc("panel-toggle omerfuyar/overview:center")) -- all workspaces (plugin)
     hl.bind(key("ALT + COMMA"), noc("settings-toggle"))
     hl.bind(key("CTRL + ALT + R"), exec("systemctl --user restart noctalia"))
 else

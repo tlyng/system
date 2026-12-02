@@ -155,6 +155,7 @@ awww). Keys that differ:
 | `mod ctrl N` | – | do not disturb | do not disturb |
 | `mod A` | dashboard | wallpaper picker | – |
 | `mod alt ,` | – | settings | – |
+| `mod O` | – | overview of all workspaces (plugin) | – |
 | `mod ctrl alt R` | restart the shell | restart the shell | – |
 
 
