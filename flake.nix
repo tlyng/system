@@ -41,6 +41,9 @@
     # AI coding agents, updated daily. Not following nixpkgs so we hit cache.numtide.com
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    # Hardware quirks per laptop/board model (xps: Dell XPS 15 9500)
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
+
     # Caelestia: Quickshell-based desktop shell (bar, launcher, notifications, lock,
     # idle, wallpaper). Built locally either way (git Quickshell isn't cached).
     caelestia-shell = {
@@ -61,6 +64,10 @@
         };
         ripper = lib.mkHost {
           hostname = "ripper";
+          system = "x86_64-linux";
+        };
+        xps = lib.mkHost {
+          hostname = "xps";
           system = "x86_64-linux";
         };
       };

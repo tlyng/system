@@ -1,0 +1,45 @@
+# xps: Dell XPS 15 9500 laptop. i9-10885H, 32 GB RAM, 1 TB NVMe, 3840x2400 panel,
+# Intel UHD + GTX 1650 Ti Mobile (PRIME offload), Wi-Fi only (QCA6390).
+# Desktop + development like shredder; not in the k3s cluster (Wi-Fi, sleeps).
+{ inputs, ... }:
+{
+  imports = [
+    ./hardware.nix
+    ./disko.nix
+    # thermald profile, fingerprint reader (Goodix), laptop power defaults
+    inputs.nixos-hardware.nixosModules.dell-xps-15-9500
+  ];
+
+  my = {
+    profiles = {
+      common.enable = true;
+      desktop.enable = true;
+      development.enable = true;
+      media.enable = true;
+    };
+
+    hardware.nvidia = {
+      enable = true; # Turing: open kernel module (the default)
+      prime = {
+        offload = true; # run on the dGPU with `nvidia-offload <cmd>`
+        intelBusId = "PCI:0:2:0"; # lspci 00:02.0
+        nvidiaBusId = "PCI:1:0:0"; # lspci 01:00.0
+      };
+    };
+  };
+
+  # Built-in 15.6" 3840x2400 panel; external monitors fall back to preferred/auto
+  my.monitors = [
+    {
+      output = "eDP-1";
+      mode = "3840x2400@60";
+      position = "0x0";
+      scale = 2;
+    }
+  ];
+
+  # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
+  services.fwupd.enable = true;
+
+  system.stateVersion = "26.11";
+}

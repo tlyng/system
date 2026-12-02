@@ -29,6 +29,9 @@ in
       Host shredder
         HostName 10.0.1.7
         Port 2222
+      Host xps
+        HostName 10.0.1.149
+        Port 2222
     '';
 
     services.resolved.enable = true;
