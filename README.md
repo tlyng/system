@@ -199,6 +199,7 @@ fill 25% stacks on the left and right. Presets apply to the current workspace on
 | `mod alt 4` | 50 \| 50, master on the left |
 | `mod alt 5` | scrolling (niri-style; `mod [ ]` steps column width through 25/33/50/67/75/100%) |
 | `mod alt 6` | dwindle |
+| `mod alt 7` | 33 · 33 · 17 · 17: four columns, left to right (scrolling) |
 | `mod alt Space` | cycle through the presets |
 
 Edit `modules/home/desktop/hyprland/layouts.lua` to add or change presets.

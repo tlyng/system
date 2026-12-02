@@ -6,6 +6,8 @@
 --   SUPER ALT 4   50 | 50        master left, stack right
 --   SUPER ALT 5   scrolling      niri-style columns (25/33/50/67/75/100%)
 --   SUPER ALT 6   dwindle        classic binary splits
+--   SUPER ALT 7   33 · 33 · 17 · 17   four columns, left to right (scrolling; windows
+--                                    after the fourth get the default 1/3 column)
 --
 -- On other screens (laptops):
 --
@@ -29,6 +31,7 @@ if vars.ultrawide then
         { name = "50 | 50", layout = "master", orientation = "left", mfact = 0.50 },
         { name = "scrolling", layout = "scrolling" },
         { name = "dwindle", layout = "dwindle" },
+        { name = "33 · 33 · 17 · 17", layout = "scrolling", columns = { 1 / 3, 1 / 3, 1 / 6, 1 / 6 } },
     }
 else
     M.presets = {
@@ -40,6 +43,36 @@ end
 
 local current = {} -- workspace id -> preset index
 local rules = {} -- workspace id -> workspace rule handle
+
+-- Scrolling layout: give the workspace's columns, left to right, the preset's widths
+-- (fractions of the monitor). colresize acts on the focused window's column, so
+-- each column is focused in turn, then focus goes back.
+local function set_column_widths(ws, widths)
+    local focused = hl.get_active_window()
+    local columns = {} -- x position -> a window in that column
+    for _, w in ipairs(hl.get_workspace_windows(ws) or {}) do
+        if not w.floating and not w.hidden then
+            local x = w.at.x
+            columns[x] = columns[x] or w
+        end
+    end
+    local xs = {}
+    for x in pairs(columns) do
+        table.insert(xs, x)
+    end
+    table.sort(xs)
+    for i, x in ipairs(xs) do
+        local width = widths[i]
+        if not width then
+            break
+        end
+        hl.dispatch(hl.dsp.focus({ window = columns[x] }))
+        hl.dispatch(hl.dsp.layout(string.format("colresize %.4f", width)))
+    end
+    if focused then
+        hl.dispatch(hl.dsp.focus({ window = focused }))
+    end
+end
 
 local function notify(text)
     hl.exec_cmd("notify-send -a hyprland -t 1200 -h string:x-canonical-private-synchronous:layout 'Layout' '" .. text .. "'")
@@ -73,6 +106,8 @@ function M.apply(index)
     if preset.layout == "master" then
         hl.dispatch(hl.dsp.layout("orientation" .. preset.orientation))
         hl.dispatch(hl.dsp.layout("mfact exact " .. preset.mfact))
+    elseif preset.columns then
+        set_column_widths(ws, preset.columns)
     end
 
     current[ws.id] = index
