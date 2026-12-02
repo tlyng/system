@@ -5,37 +5,6 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.my.profiles.education;
-  offload = config.my.hardware.nvidia.enable && config.my.hardware.nvidia.prime.offload;
-
-  # Hybrid laptops: Chrome renders on the NVIDIA dGPU (PRIME render offload; frames
-  # are copied to the iGPU that drives the screen). Tested on xps: only ANGLE on
-  # Vulkan moves Chrome's GPU process to NVIDIA; with the default GL path it stays
-  # on Intel, and forcing NVIDIA's EGL breaks buffer sharing (eglCreateImage fails).
-  # The env goes into Chrome's own launcher script, which its .desktop entries call
-  # by absolute path.
-  chrome =
-    if offload then
-      (pkgs.google-chrome.override {
-        # Only the last --enable-features counts: repeat the launcher's Wayland one
-        commandLineArgs = "--use-angle=vulkan --enable-features=WaylandWindowDecorations,Vulkan,DefaultANGLEVulkan,VulkanFromANGLE";
-      }).overrideAttrs
-        (old: {
-        postFixup = (old.postFixup or "") + ''
-          substituteInPlace $out/bin/google-chrome-stable \
-            --replace-fail "export CHROME_WRAPPER=" "${offloadExports}
-          export CHROME_WRAPPER="
-        '';
-      })
-    else
-      pkgs.google-chrome;
-  offloadExports = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (k: v: "export ${k}=${v}") {
-      __NV_PRIME_RENDER_OFFLOAD = "1";
-      __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
-      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-      __VK_LAYER_NV_optimus = "NVIDIA_only";
-    }
-  );
 
   classroomIcon = pkgs.fetchurl {
     url = "https://www.gstatic.com/images/branding/product/2x/classroom_96dp.png";
@@ -47,7 +16,7 @@ let
     desktopName = "Skole";
     genericName = "Google Classroom";
     comment = "Google Classroom i Chrome";
-    exec = "${chrome}/bin/google-chrome-stable --new-window https://classroom.google.com";
+    exec = "${lib.getExe pkgs.google-chrome} --new-window https://classroom.google.com";
     icon = classroomIcon;
     categories = [ "Education" "Network" ];
     keywords = [ "classroom" "google" "skole" "school" ];
@@ -58,7 +27,7 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = with pkgs; [
-      chrome
+      google-chrome
       skole
       libreoffice-fresh
       hunspell
