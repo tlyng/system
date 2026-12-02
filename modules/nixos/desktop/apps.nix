@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 let
   cfg = config.my.desktop.apps;
 in
@@ -10,6 +10,7 @@ in
 
     environment.systemPackages = with pkgs; [
       brave
+      inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default # Zen (Firefox-based)
       slack
       discord
       teams-for-linux
