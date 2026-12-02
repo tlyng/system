@@ -20,6 +20,11 @@
 - [ ] Prune old commit-tagged images in zot (keep the last few per repo).
 - [ ] Per-project setup (release-bot collaborator, branch/tag protection) is manual;
       script it or move projects into an org with a release-bot team.
+- [ ] **Renovate**: dependency-update PRs (go.mod, Cargo.toml, Dockerfile bases, action
+      versions, Helm charts, flake.lock) as a scheduled workflow or k8s CronJob with
+      release-bot's token; conventional-commit titles (`fix(deps): …`) so svu releases them.
+- [ ] **reviewdog**: post golangci-lint / clippy findings as PR review comments on the
+      changed lines (Gitea reporter), the closest thing to GitHub annotations.
 
 ## Cleanup
 
