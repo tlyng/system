@@ -34,6 +34,7 @@
     ./k8s/forgejo-runner.nix
     ./k8s/zot.nix
     ./k8s/nvidia.nix
+    ./k8s/kata.nix
     ./k8s/longhorn.nix
 
     ./profiles/common.nix

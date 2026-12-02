@@ -19,6 +19,7 @@
     # Joins ripper's cluster. Token: copy ripper's server/node-token to tokenFile
     k8s = {
       nvidia.enable = true; # RTX 4090
+      kata.enable = true;
       k3s = {
         enable = true;
         role = "agent";

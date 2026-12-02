@@ -20,6 +20,7 @@
     k8s = {
       k3s.enable = true;
       nvidia.enable = true; # GTX 1080 Ti; also deploys the device plugin
+      kata.enable = true; # RuntimeClass kata-clh (Cloud Hypervisor VMs)
       cilium = {
         enable = true;
         apiHost = "10.0.1.14";

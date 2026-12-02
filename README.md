@@ -103,6 +103,10 @@ Forgejo (`modules/nixos/k8s/forgejo.nix`) does this itself: https://git.tlyng.no
 must be changed:
 `kubectl -n forgejo get secret forgejo-admin -o jsonpath='{.data.password}' | base64 -d`
 
+Sandboxed pods (`modules/nixos/k8s/kata.nix`): `runtimeClassName: kata-clh` runs a pod in its own
+Kata Containers VM (Cloud Hypervisor, own kernel); "privileged" then only means privileged inside
+the VM. Costs ~1 s start and ~150 MB RAM per pod (RuntimeClass overhead); not for GPU pods.
+
 Forgejo Actions run on `modules/nixos/k8s/forgejo-runner.nix`: one runner pod on ripper with a
 privileged Docker-in-Docker sidecar, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest`,
 `ubuntu-24.04`, or the images from git.tlyng.no/ci/images: `base`, `go`, `rust`, `release`, `go-release`, `rust-release`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
