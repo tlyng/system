@@ -38,8 +38,15 @@
     }
   ];
 
-  # Deploy from shredder: nh os switch . -H xps --target-host root@xps
-  my.user.rootSsh = true;
+  # Andrea's laptop. Torkel has no account here: he administers it as root with his
+  # SSH key (deploy from shredder: nh os switch . -H xps --target-host root@xps)
+  my.user = {
+    name = "andrea";
+    fullName = "Andrea Lyng";
+    email = "";
+    sshKeys = [ ];
+    rootSsh = true;
+  };
 
   # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
   services.fwupd.enable = true;

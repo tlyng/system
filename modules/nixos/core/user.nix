@@ -1,6 +1,11 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.my.user;
+  # Torkel's keys: his own account, and root on hosts that allow remote deploys
+  torkelKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3JFz+6mO9g7T53KBtFz0ve2cLhm3OzB+fM0+lHpR5q me@tlyng.no"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxbD1eIoKFkwogtwdRBXEFNOQqgxV6Sn3eyHJVCUu1w torkel@shredder"
+  ];
 in
 {
   options.my.user = {
@@ -27,13 +32,20 @@ in
     };
     sshKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM3JFz+6mO9g7T53KBtFz0ve2cLhm3OzB+fM0+lHpR5q me@tlyng.no"
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAxbD1eIoKFkwogtwdRBXEFNOQqgxV6Sn3eyHJVCUu1w torkel@shredder"
-      ];
-      description = "Public keys allowed to log in as the user (and as root where a host enables rootSsh).";
+      default = torkelKeys;
+      description = "Public keys allowed to log in as the user.";
     };
-    rootSsh = lib.mkEnableOption "root login with the user's SSH keys (for remote deploys)";
+    admin = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Member of wheel (sudo).";
+    };
+    rootSsh = lib.mkEnableOption "root login with SSH keys (for remote deploys)";
+    rootSshKeys = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = torkelKeys;
+      description = "Keys allowed to log in as root where rootSsh is on (Torkel's, whoever the host's user is).";
+    };
   };
 
   config = {
@@ -44,11 +56,11 @@ in
       description = cfg.fullName;
       inherit (cfg) initialPassword;
       shell = pkgs.zsh;
-      extraGroups = [ "wheel" "video" "audio" "input" ] ++ cfg.extraGroups;
+      extraGroups = lib.optional cfg.admin "wheel" ++ [ "video" "audio" "input" ] ++ cfg.extraGroups;
       openssh.authorizedKeys.keys = cfg.sshKeys;
     };
 
-    users.users.root.openssh.authorizedKeys.keys = lib.mkIf cfg.rootSsh cfg.sshKeys;
+    users.users.root.openssh.authorizedKeys.keys = lib.mkIf cfg.rootSsh cfg.rootSshKeys;
 
     security.sudo.wheelNeedsPassword = true;
   };
