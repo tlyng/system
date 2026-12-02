@@ -41,6 +41,7 @@
     ./profiles/desktop.nix
     ./profiles/development.nix
     ./profiles/media.nix
+    ./profiles/games.nix
     ./profiles/server.nix
   ];
 }

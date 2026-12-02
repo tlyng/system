@@ -16,6 +16,7 @@
       desktop.enable = true;
       development.enable = true;
       media.enable = true;
+      games.enable = true; # Flatpak + Sober (Roblox), on the NVIDIA GPU
     };
 
     hardware.nvidia = {
