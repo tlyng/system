@@ -13,7 +13,8 @@
 
 ## CI (git.tlyng.no/ci)
 
-- [ ] Rust and Node/TypeScript images, workflows and release flows (Go is done).
+- [x] Rust images, workflows and release flow (ci/rust, ci/rust-release; example torkel/hello-rust).
+- [ ] Node/TypeScript images, workflows and release flow.
 - [ ] `docker-build` action: add standard OCI labels (vendor, source, revision, created)
       to every app image.
 - [ ] Prune old commit-tagged images in zot (keep the last few per repo).
