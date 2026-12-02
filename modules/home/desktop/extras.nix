@@ -20,7 +20,18 @@ let
   '';
 in
 {
-  options.my.desktopExtras.enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
+  options.my.desktopExtras = {
+    enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
+    # Git repos of wallpapers, cloned (shallow) into ~/Pictures/Wallpapers/<name> at
+    # login and fast-forwarded on later logins. Cloned, not in the Nix store: they
+    # are large (mylinuxforwork/wallpaper is ~1 GB) and per user.
+    wallpaperRepos = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = {
+        mylinuxforwork = "https://github.com/mylinuxforwork/wallpaper";
+      };
+    };
+  };
 
   config = lib.mkIf cfg.enable ({
     # Wallpaper via awww with the classic shell; Caelestia draws its own
@@ -42,6 +53,38 @@ in
       # Start whenever awww starts; WantedBy the session target would order us
       # before it, while awww is ordered after it -> cycle
       Install.WantedBy = [ "awww.service" ];
+    };
+
+    systemd.user.services.wallpaper-repos = lib.mkIf (cfg.wallpaperRepos != { }) {
+      Unit.Description = "Clone/update wallpaper collections in ~/Pictures/Wallpapers";
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "wallpaper-repos";
+            runtimeInputs = [ pkgs.git ];
+            text = ''
+              base="$HOME/Pictures/Wallpapers"
+              mkdir -p "$base"
+              ${lib.concatMapStrings (name: ''
+                dir="$base/${name}"
+                if [ -d "$dir/.git" ]; then
+                  git -C "$dir" pull --ff-only --depth 1 -q
+                else
+                  rm -rf "$dir.tmp" # leftover from an interrupted clone
+                  git clone --depth 1 -q ${lib.escapeShellArg cfg.wallpaperRepos.${name}} "$dir.tmp"
+                  mv "$dir.tmp" "$dir"
+                fi
+              '') (lib.attrNames cfg.wallpaperRepos)}
+            '';
+          }
+        );
+        # No network yet at login (Wi-Fi): try again
+        Restart = "on-failure";
+        RestartSec = 60;
+        Nice = 10;
+      };
+      Install.WantedBy = [ "default.target" ];
     };
 
     services.hyprpolkitagent.enable = true;

@@ -10,7 +10,9 @@
 let
   cfg = config.my.caelestia;
   wallpaper = osConfig.stylix.image;
-  wallpaperDir = "${config.xdg.dataHome}/wallpapers";
+  # Caelestia's default folder; its picker searches it recursively (the cloned
+  # collection from desktopExtras lives in a subfolder)
+  wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
   wallpaperName = "tokyo-night.png";
 in
 {
@@ -85,20 +87,26 @@ in
       };
     };
 
-    # The shell's wallpaper picker lists this folder; start with the Stylix image
-    xdg.dataFile."wallpapers/${wallpaperName}".source = wallpaper;
+    # The Stylix image, also the starting wallpaper
+    home.file."Pictures/Wallpapers/${wallpaperName}".source = wallpaper;
     systemd.user.services.caelestia-wallpaper = {
       Unit = {
-        Description = "Set the Caelestia wallpaper";
+        Description = "Set the initial Caelestia wallpaper";
         After = [ "caelestia.service" ];
         Requires = [ "caelestia.service" ];
         PartOf = [ "caelestia.service" ];
       };
       Service = {
         Type = "oneshot";
-        RemainAfterExit = true; # rerun when the image changes
+        RemainAfterExit = true;
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
-        ExecStart = "${lib.getExe' config.programs.caelestia.cli.package "caelestia"} wallpaper -f ${wallpaperDir}/${wallpaperName}";
+        # Only the first time: afterwards the wallpaper picked in the shell sticks
+        ExecStart = toString (
+          pkgs.writeShellScript "caelestia-initial-wallpaper" ''
+            [ -s "''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt" ] && exit 0
+            exec ${lib.getExe' config.programs.caelestia.cli.package "caelestia"} wallpaper -f ${wallpaperDir}/${wallpaperName}
+          ''
+        );
       };
       Install.WantedBy = [ "caelestia.service" ];
     };
