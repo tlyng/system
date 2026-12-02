@@ -17,6 +17,7 @@
       development.enable = true;
       media.enable = true;
       games.enable = true; # Flatpak + Sober (Roblox), on the NVIDIA GPU
+      education.enable = true; # Chrome, "Skole" (Google Classroom), LibreOffice
     };
 
     hardware.nvidia = {

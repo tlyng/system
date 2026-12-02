@@ -42,6 +42,7 @@
     ./profiles/development.nix
     ./profiles/media.nix
     ./profiles/games.nix
+    ./profiles/education.nix
     ./profiles/server.nix
   ];
 }
