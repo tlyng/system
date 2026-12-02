@@ -19,29 +19,16 @@ let
   # Community plugins (https://noctalia.dev/plugins): Noctalia fetches them from its
   # community git source when enabled and keeps them updated (plugins.auto_update).
   # The bar widgets are placed below; plugin settings live in Settings -> Plugins.
-  lunarWorkspaces = "yuki/lunar-workspaces";
   overview = "omerfuyar/overview";
-  terminalWidgets = "faminec/terminal-widgets";
   claudeSessions = "lfdominguez/claude-sessions";
   spotifyMedia = "azokyen/spotify-media";
 
   # Commands the plugins call (Noctalia runs with the session PATH)
   pluginPackages = with pkgs; [
-    socat # lunar-workspaces: instant Hyprland workspace events
-    imagemagick # lunar-workspaces: animated gif icons
     grim # overview: window previews
     # claude-sessions (also jq, tmux, kitty: installed elsewhere)
     curl
     xdg-utils
-    # terminal-widgets: kitty runs these in floating windows; python + Pillow for
-    # the card previews (the same python3 as the dev one, plus Pillow)
-    (lib.hiPrio (python3.withPackages (ps: [ ps.pillow ])))
-    cava
-    cbonsai
-    unimatrix
-    pipes
-    lavat
-    btop
     # spotify-media: starts Spotify through `spotify-launcher` (Arch's name)
     (writeShellScriptBin "spotify-launcher" ''exec spotify "$@"'')
   ];
@@ -64,21 +51,18 @@ in
           directory = wallpaperDir;
         };
         plugins.enabled = [
-          lunarWorkspaces
           overview
-          terminalWidgets
           claudeSessions
           spotifyMedia
         ];
-        # Noctalia's default bar with the plugin widgets: lunar-workspaces replaces
-        # the workspace indicator, spotify-media the media widget
+        # Noctalia's default bar with the plugin widgets; spotify-media replaces the
+        # media widget
         bar.default = {
           start = [
             "launcher"
             "wallpaper"
-            "${lunarWorkspaces}:lunar_workspaces"
+            "workspaces"
             "${overview}:widget"
-            "${terminalWidgets}:launcher"
           ];
           center = [ "clock" ];
           end = [
