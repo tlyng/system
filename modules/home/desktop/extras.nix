@@ -107,6 +107,39 @@ in
       createDirectories = true;
     };
 
+    # Sober (games profile, Flatpak) shows up as "Roblox" in the app launcher: a copy
+    # of its entry under the same ID in ~/.local/share/applications wins over
+    # Flatpak's exported one (which comes before system packages in XDG_DATA_DIRS)
+    xdg.dataFile."applications/org.vinegarhq.Sober.desktop" =
+      lib.mkIf
+        (
+          osConfig.my.profiles.games.enable
+          && lib.elem "org.vinegarhq.Sober" osConfig.my.profiles.games.flatpaks
+        )
+        {
+          text = ''
+            [Desktop Entry]
+            Type=Application
+            Name=Roblox
+            GenericName=Roblox Player (Sober)
+            Comment=Play, chat & explore on Roblox
+            Icon=org.vinegarhq.Sober
+            Keywords=roblox;sober;vinegar;game;gaming;social;experience;launcher;
+            MimeType=x-scheme-handler/roblox;x-scheme-handler/roblox-player;
+            Categories=Game;
+            Terminal=false
+            PrefersNonDefaultGPU=true
+            SingleMainWindow=true
+            Exec=flatpak run --branch=stable --arch=x86_64 --command=sober --file-forwarding org.vinegarhq.Sober -- @@u %u @@
+            Actions=open-settings;
+            X-Flatpak=org.vinegarhq.Sober
+
+            [Desktop Action open-settings]
+            Name=Settings
+            Exec=flatpak run --branch=stable --arch=x86_64 --command=sober org.vinegarhq.Sober config
+          '';
+        };
+
     xdg.mimeApps = {
       enable = true;
       defaultApplications = {
