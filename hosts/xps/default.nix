@@ -38,6 +38,9 @@
     }
   ];
 
+  # Deploy from shredder: nh os switch . -H xps --target-host root@xps
+  my.user.rootSsh = true;
+
   # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
   services.fwupd.enable = true;
 
