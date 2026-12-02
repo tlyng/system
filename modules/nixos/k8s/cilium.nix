@@ -57,6 +57,9 @@ in
         # connect() in the pod's cgroup: sockets inside Kata VMs (kata-clh) never pass
         # through the host's socket hooks, so services were unreachable from them
         socketLB.hostNamespaceOnly = true;
+        # Restart the agents when their config changes (otherwise a chart upgrade
+        # only updates the ConfigMap and the running agents keep the old settings)
+        rollOutCiliumPods = true;
         k8sServiceHost = cfg.apiHost;
         k8sServicePort = 6443;
         ipam.mode = "kubernetes"; # use the pod CIDRs k3s assigns each node (10.42.x.0/24)
