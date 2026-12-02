@@ -20,13 +20,15 @@
 - [ ] Prune old commit-tagged images in zot (keep the last few per repo).
 - [ ] Per-project setup (release-bot collaborator, branch/tag protection) is manual;
       script it or move projects into an org with a release-bot team.
-- [ ] **Renovate**: dependency-update PRs (go.mod, Cargo.toml, Dockerfile bases, action
-      versions, Helm charts, flake.lock) as a scheduled workflow or k8s CronJob with
-      release-bot's token; conventional-commit titles (`fix(deps): …`) so svu releases them.
-- [ ] **reviewdog**: post golangci-lint / clippy findings as PR review comments on the
-      changed lines (Gitea reporter), the closest thing to GitHub annotations.
+- [x] **Renovate** (git.tlyng.no/ci/renovate): hourly as release-bot, shared preset
+      `local>ci/renovate`; `fix(deps)` for runtime deps, `chore` otherwise.
+- [ ] Renovate: add a read-only github.com token as `RENOVATE_GITHUB_COM_TOKEN` (rate limits,
+      changelogs); revisit GitHub Actions updates (disabled: data.forgejo.org lags github.com).
+- [x] **reviewdog**: golangci-lint / clippy findings as PR review comments (go.yaml/rust.yaml,
+      callers need `secrets: inherit`).
 
 ## Cleanup
 
 - [ ] Delete `torkel/pipeline-test` in Forgejo and `ci/build` + the old `89f279f` tags in zot.
-- [ ] Revoke the setup tokens `claude-pipeline-test` and `claude-ci-setup` in Forgejo.
+- [ ] Revoke the setup tokens `claude-pipeline-test`, `claude-ci-setup` (exposed!) and
+      `claude-setup-2` in Forgejo.
