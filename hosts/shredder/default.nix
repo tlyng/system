@@ -16,6 +16,9 @@
 
     hardware.nvidia.enable = true;
 
+    # waybar/walker/mako/swayosd/hyprlock/awww instead of Caelestia (the default)
+    desktop.hyprland.shell = "classic";
+
     # Joins ripper's cluster. Token: copy ripper's server/node-token to tokenFile
     k8s = {
       nvidia.enable = true; # RTX 4090
