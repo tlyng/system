@@ -7,9 +7,14 @@ local function key(k)
 end
 local exec = hl.dsp.exec_cmd
 local caelestia = vars.shell == "caelestia"
+local noctalia = vars.shell == "noctalia"
 -- Caelestia's actions are Hyprland global shortcuts it registers ("caelestia:<name>")
 local shell = function(name)
     return hl.dsp.global("caelestia:" .. name)
+end
+-- Noctalia's are IPC commands (`noctalia msg --help`)
+local noc = function(cmd)
+    return exec("noctalia msg " .. cmd)
 end
 
 -- ghostty needs GL 4.3, which virgl can't provide; use kitty inside the VM
@@ -23,6 +28,9 @@ hl.bind(key("T"), exec(vars.terminal))
 if caelestia then
     hl.bind(key("SPACE"), shell("launcher"))
     hl.bind(key("P"), shell("launcher"))
+elseif noctalia then
+    hl.bind(key("SPACE"), noc("panel-toggle launcher"))
+    hl.bind(key("P"), noc("panel-toggle launcher"))
 else
     hl.bind(key("SPACE"), exec(vars.launcher))
     hl.bind(key("P"), exec(vars.launcher))
@@ -36,6 +44,9 @@ hl.bind(key("SHIFT + B"), exec(vars.terminal .. " -e btop"))
 if caelestia then
     hl.bind(key("V"), exec("pkill fuzzel || caelestia clipboard"))
     hl.bind(key("PERIOD"), exec("pkill fuzzel || caelestia emoji -p"))
+elseif noctalia then
+    hl.bind(key("V"), noc("panel-toggle clipboard"))
+    hl.bind(key("PERIOD"), noc("panel-toggle launcher /emo"))
 else
     hl.bind(key("V"), exec("walker --provider clipboard"))
     hl.bind(key("PERIOD"), exec("walker --provider symbols"))
@@ -53,6 +64,15 @@ if caelestia then
     hl.bind(key("A"), shell("showall")) -- dashboard and all panels
     -- Restart the shell (e.g. after it crashed)
     hl.bind(key("CTRL + ALT + R"), exec("systemctl --user restart caelestia"))
+elseif noctalia then
+    hl.bind(key("ESCAPE"), noc("session lock"))
+    hl.bind(key("SHIFT + ESCAPE"), noc("panel-toggle session")) -- power menu
+    hl.bind(key("N"), noc("panel-toggle control-center")) -- notifications and quick settings
+    hl.bind(key("SHIFT + N"), noc("notification-clear-active"), { locked = true })
+    hl.bind(key("CTRL + N"), noc("notification-dnd-toggle"))
+    hl.bind(key("A"), noc("panel-toggle wallpaper"))
+    hl.bind(key("ALT + COMMA"), noc("settings-toggle"))
+    hl.bind(key("CTRL + ALT + R"), exec("systemctl --user restart noctalia"))
 else
     hl.bind(key("ESCAPE"), exec("loginctl lock-session"))
     hl.bind(key("N"), exec("makoctl dismiss"))
@@ -126,8 +146,21 @@ hl.bind(key("SLASH"), hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(key("S"), hl.dsp.workspace.toggle_special("scratch"))
 hl.bind(key("ALT + S"), hl.dsp.window.move({ workspace = "special:scratch" }))
 
----- Media keys (OSD: Caelestia or swayosd) ----
-if caelestia then
+---- Media keys (OSD: Caelestia, Noctalia or swayosd) ----
+if noctalia then
+    local lr = { locked = true, repeating = true }
+    hl.bind("XF86AudioRaiseVolume", noc("volume-up"), lr)
+    hl.bind("XF86AudioLowerVolume", noc("volume-down"), lr)
+    hl.bind("XF86AudioMute", noc("volume-mute"), { locked = true })
+    hl.bind("XF86AudioMicMute", noc("mic-mute"), { locked = true })
+    hl.bind("XF86MonBrightnessUp", noc("brightness-up"), lr)
+    hl.bind("XF86MonBrightnessDown", noc("brightness-down"), lr)
+    hl.bind("XF86AudioNext", noc("media next"), { locked = true })
+    hl.bind("XF86AudioPrev", noc("media previous"), { locked = true })
+    hl.bind("XF86AudioPlay", noc("media toggle"), { locked = true })
+    hl.bind("XF86AudioPause", noc("media toggle"), { locked = true })
+    hl.bind("XF86AudioStop", noc("media stop"), { locked = true })
+elseif caelestia then
     local lr = { locked = true, repeating = true }
     hl.bind("XF86AudioRaiseVolume", exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), lr)
     hl.bind("XF86AudioLowerVolume", exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), lr)

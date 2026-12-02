@@ -1,9 +1,10 @@
 { osConfig, ... }:
 let
   desktop = osConfig.my.desktop.hyprland.enable;
-  # Desktop shell: everything Caelestia replaces is only on with the classic one
+  # Desktop shell: everything Caelestia/Noctalia replace is only on with the classic one
   classic = desktop && osConfig.my.desktop.hyprland.shell == "classic";
   caelestia = desktop && osConfig.my.desktop.hyprland.shell == "caelestia";
+  noctalia = desktop && osConfig.my.desktop.hyprland.shell == "noctalia";
   dev = osConfig.my.profiles.development.enable;
 in
 {
@@ -33,6 +34,7 @@ in
     notifications.enable = classic;
     lock.enable = classic;
     caelestia.enable = caelestia;
+    noctalia.enable = noctalia;
     desktopExtras.enable = desktop; # its wallpaper part only with the classic shell
   };
 

@@ -13,6 +13,7 @@
     ./desktop/notifications.nix
     ./desktop/lock.nix
     ./desktop/caelestia.nix
+    ./desktop/noctalia.nix
     ./desktop/extras.nix
   ];
 }

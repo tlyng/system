@@ -57,3 +57,18 @@ hl.layer_rule({ name = "blur-notifications", match = { namespace = "^notificatio
 hl.layer_rule({ name = "caelestia-panels", match = { namespace = "caelestia-(drawers|background)" }, animation = "fade" })
 hl.layer_rule({ name = "caelestia-helpers", match = { namespace = "caelestia-(border-exclusion|area-picker)" }, no_anim = true })
 hl.layer_rule({ name = "blur-fuzzel", match = { namespace = "^launcher$" }, blur = true, ignore_alpha = 0.3 })
+-- Noctalia animates its own surfaces (Hyprland's layer animations glitch on top); blur them
+hl.layer_rule({
+    name = "noctalia-no-anim",
+    match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+    no_anim = true,
+})
+hl.layer_rule({
+    name = "noctalia-blur",
+    match = { namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$" },
+    blur = true,
+    blur_popups = true,
+    ignore_alpha = 0.5,
+})
+-- Noctalia's settings window
+hl.window_rule({ match = { class = "dev.noctalia.Noctalia" }, float = true, size = "monitor_w*0.5625 monitor_h*0.85" })

@@ -5,6 +5,7 @@ let
   desktop = osConfig.my.desktop.hyprland.enable;
   classic = desktop && osConfig.my.desktop.hyprland.shell == "classic";
   caelestia = desktop && osConfig.my.desktop.hyprland.shell == "caelestia";
+  noctalia = desktop && osConfig.my.desktop.hyprland.shell == "noctalia";
 in
 {
   my = {
@@ -18,6 +19,7 @@ in
     notifications.enable = classic;
     lock.enable = classic;
     caelestia.enable = caelestia;
+    noctalia.enable = noctalia;
     desktopExtras.enable = desktop;
   };
 

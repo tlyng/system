@@ -16,8 +16,8 @@
 
     hardware.nvidia.enable = true;
 
-    # waybar/walker/mako/swayosd/hyprlock/awww instead of Caelestia (the default)
-    desktop.hyprland.shell = "classic";
+    # Noctalia instead of Caelestia (the default); "classic" = waybar & co.
+    desktop.hyprland.shell = "noctalia";
 
     # Joins ripper's cluster. Token: copy ripper's server/node-token to tokenFile
     k8s = {

@@ -8,9 +8,10 @@ in
   # Which desktop shell runs on top of Hyprland (read by home/<user>.nix):
   #   caelestia: Caelestia (Quickshell) does bar, launcher, notifications, OSD,
   #              lock screen, idle and wallpaper
+  #   noctalia:  Noctalia, the same set of jobs
   #   classic:   waybar + walker + mako/swayosd + hyprlock/hypridle + awww
   options.my.desktop.hyprland.shell = lib.mkOption {
-    type = lib.types.enum [ "caelestia" "classic" ];
+    type = lib.types.enum [ "caelestia" "noctalia" "classic" ];
     default = "caelestia";
   };
 
