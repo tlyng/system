@@ -23,6 +23,7 @@ let
       launcher = "walker";
       shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia | classic (binds.lua)
       ultrawide = lib.any isUltrawide osConfig.my.monitors; # layouts.lua, settings.lua
+      lightEffects = osConfig.my.desktop.hyprland.lightEffects; # settings.lua
       kbLayout = osConfig.my.locale.kbLayout;
       kbOptions = osConfig.my.locale.kbOptions;
       monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;

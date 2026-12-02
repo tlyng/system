@@ -89,6 +89,18 @@ hl.config({
     },
 })
 
+-- Weak GPU (vars.lightEffects): no blur, shadows or inactive dimming/transparency
+if vars.lightEffects then
+    hl.config({
+        decoration = {
+            inactive_opacity = 1.0,
+            dim_inactive = false,
+            shadow = { enabled = false },
+            blur = { enabled = false },
+        },
+    })
+end
+
 -- Snappy, Omarchy-ish animations
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })

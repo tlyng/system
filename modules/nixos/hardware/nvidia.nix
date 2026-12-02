@@ -41,7 +41,8 @@ in
         description = ''
           GPU Hyprland renders the desktop on. intel: NVIDIA can power down while idle
           (best battery). nvidia: faster desktop; frames are copied to the iGPU for
-          the panel, and the dGPU stays on.
+          the panel, and the dGPU stays on. Only works if the dGPU has display
+          outputs (KMS connectors); aquamarine skips render-only GPUs (XPS 15 9500).
         '';
       };
       intelBusId = lib.mkOption {

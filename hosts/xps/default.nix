@@ -24,7 +24,10 @@
       enable = true; # Turing: open kernel module (the default)
       prime = {
         offload = true; # `nvidia-offload <cmd>` (games get it automatically)
-        primary = "nvidia"; # Hyprland renders on the GTX 1650 Ti (the iGPU felt sluggish)
+        # Hyprland can't render on the GTX 1650 Ti here: it has no display outputs
+        # (eDP and USB-C/DP all hang off the iGPU), so aquamarine skips it. The
+        # desktop runs on Intel with light effects instead (see below).
+        primary = "intel";
         intelBusId = "PCI:0:2:0"; # lspci 00:02.0
         nvidiaBusId = "PCI:1:0:0"; # lspci 01:00.0
       };
@@ -40,6 +43,9 @@
   # passphrase was typed with at install time
   console.useXkbConfig = lib.mkForce false;
   console.keyMap = "us";
+
+  # UHD 630 driving a 4K panel: no blur/shadows/inactive dimming in Hyprland
+  my.desktop.hyprland.lightEffects = true;
 
   # Built-in 15.6" 3840x2400 panel; external monitors fall back to preferred/auto
   my.monitors = [
