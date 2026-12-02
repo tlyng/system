@@ -1,7 +1,7 @@
 # xps: Dell XPS 15 9500 laptop. i9-10885H, 32 GB RAM, 1 TB NVMe, 3840x2400 panel,
 # Intel UHD + GTX 1650 Ti Mobile (PRIME offload), Wi-Fi only (QCA6390).
 # Desktop + development like shredder; not in the k3s cluster (Wi-Fi, sleeps).
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   imports = [
     ./hardware.nix
@@ -30,6 +30,16 @@
       };
     };
   };
+
+  # Norwegian first (US as alternative, Alt+Shift switches); Caps Lock stays Caps Lock
+  my.locale = {
+    kbLayout = "no,us";
+    kbOptions = "grp:alt_shift_toggle";
+  };
+  # The console (and the LUKS prompt at boot) keeps the US layout the disk
+  # passphrase was typed with at install time
+  console.useXkbConfig = lib.mkForce false;
+  console.keyMap = "us";
 
   # Built-in 15.6" 3840x2400 panel; external monitors fall back to preferred/auto
   my.monitors = [
