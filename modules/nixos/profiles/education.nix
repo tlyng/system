@@ -8,11 +8,18 @@ let
   offload = config.my.hardware.nvidia.enable && config.my.hardware.nvidia.prime.offload;
 
   # Hybrid laptops: Chrome renders on the NVIDIA dGPU (PRIME render offload; frames
-  # are copied to the iGPU that drives the screen). The env goes into Chrome's own
-  # launcher script, which its .desktop entries call by absolute path.
+  # are copied to the iGPU that drives the screen). Tested on xps: only ANGLE on
+  # Vulkan moves Chrome's GPU process to NVIDIA; with the default GL path it stays
+  # on Intel, and forcing NVIDIA's EGL breaks buffer sharing (eglCreateImage fails).
+  # The env goes into Chrome's own launcher script, which its .desktop entries call
+  # by absolute path.
   chrome =
     if offload then
-      pkgs.google-chrome.overrideAttrs (old: {
+      (pkgs.google-chrome.override {
+        # Only the last --enable-features counts: repeat the launcher's Wayland one
+        commandLineArgs = "--use-angle=vulkan --enable-features=WaylandWindowDecorations,Vulkan,DefaultANGLEVulkan,VulkanFromANGLE";
+      }).overrideAttrs
+        (old: {
         postFixup = (old.postFixup or "") + ''
           substituteInPlace $out/bin/google-chrome-stable \
             --replace-fail "export CHROME_WRAPPER=" "${offloadExports}
@@ -27,8 +34,6 @@ let
       __NV_PRIME_RENDER_OFFLOAD_PROVIDER = "NVIDIA-G0";
       __GLX_VENDOR_LIBRARY_NAME = "nvidia";
       __VK_LAYER_NV_optimus = "NVIDIA_only";
-      # Chrome on Wayland draws through EGL: pick NVIDIA's
-      __EGL_VENDOR_LIBRARY_FILENAMES = "/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json";
     }
   );
 
