@@ -1,6 +1,15 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.my.hardware.nvidia;
+
+  # "PCI:0:2:0" (decimal, as hardware.nvidia.prime wants) -> "0000:00:02.0" (sysfs)
+  sysfsAddr =
+    busId:
+    let
+      parts = map lib.toInt (lib.tail (lib.splitString ":" busId));
+      hex = n: width: lib.fixedWidthString width "0" (lib.toLower (lib.toHexString n));
+    in
+    "0000:${hex (lib.elemAt parts 0) 2}:${hex (lib.elemAt parts 1) 2}.${hex (lib.elemAt parts 2) 1}";
 in
 {
   options.my.hardware.nvidia = {
@@ -59,13 +68,23 @@ in
 
     boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
+    # Offload: Hyprland (aquamarine) renders and scans out on the Intel iGPU only,
+    # otherwise it opens the NVIDIA card too and keeps it awake. card0/card1
+    # numbering isn't stable, so point at a udev symlink.
+    services.udev.extraRules = lib.mkIf cfg.prime.offload ''
+      SUBSYSTEM=="drm", KERNEL=="card*", KERNELS=="${sysfsAddr cfg.prime.intelBusId}", SYMLINK+="dri/igpu"
+    '';
     # NVIDIA as the only GPU: make everything use it. With offload these would drag
     # every program (and the compositor) onto the dGPU, so leave them unset there.
-    environment.sessionVariables = lib.mkIf (!cfg.prime.offload) {
-      LIBVA_DRIVER_NAME = "nvidia";
-      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-      NVD_BACKEND = "direct";
-      GBM_BACKEND = "nvidia-drm";
-    };
+    environment.sessionVariables =
+      if cfg.prime.offload then
+        { AQ_DRM_DEVICES = "/dev/dri/igpu"; }
+      else
+        {
+          LIBVA_DRIVER_NAME = "nvidia";
+          __GLX_VENDOR_LIBRARY_NAME = "nvidia";
+          NVD_BACKEND = "direct";
+          GBM_BACKEND = "nvidia-drm";
+        };
   };
 }
