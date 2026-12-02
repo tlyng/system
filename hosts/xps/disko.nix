@@ -3,6 +3,11 @@
 #
 # disko-install reads the LUKS passphrase from /tmp/secret.key at format time.
 {
+  # Mount /home in the initrd: users are created during activation, which runs
+  # before systemd mounts /home, so a new user's home directory otherwise lands
+  # on the root subvolume underneath the mount point (andrea, 2026-12-02)
+  fileSystems."/home".neededForBoot = true;
+
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/disk/by-id/nvme-PC611_NVMe_SK_hynix_1TB_NJ11N602213001I3J";
