@@ -75,6 +75,17 @@ in
       ];
       description = "`runs-on` names and the image each runs in.";
     };
+    sandbox = lib.mkOption {
+      type = lib.types.bool;
+      default = config.my.k8s.kata.enable;
+      defaultText = lib.literalExpression "config.my.k8s.kata.enable";
+      description = ''
+        Run the runner pod in a Kata VM (RuntimeClass kata-clh): the privileged
+        Docker-in-Docker, and every job in it, is then confined to that VM.
+        Docker's data lives on a Longhorn block volume formatted inside the VM
+        (overlay2 doesn't work on Kata's shared filesystem).
+      '';
+    };
   };
 
   config = lib.mkIf (cfg.enable && forgejo.enable && isServer) {
@@ -108,6 +119,24 @@ in
           resources.requests.storage = "100Gi";
         };
       }
+    ]
+    ++ lib.optional cfg.sandbox {
+      # Docker's data inside the Kata VM: a raw disk, ext4 formatted in the VM.
+      # Single replica (longhorn-single): it's a cache.
+      apiVersion = "v1";
+      kind = "PersistentVolumeClaim";
+      metadata = {
+        name = "runner-docker";
+        namespace = ns;
+      };
+      spec = {
+        accessModes = [ "ReadWriteOnce" ];
+        volumeMode = "Block";
+        storageClassName = "longhorn-single";
+        resources.requests.storage = "100Gi";
+      };
+    }
+    ++ [
       {
         apiVersion = "apps/v1";
         kind = "Deployment";
@@ -128,6 +157,8 @@ in
             spec = {
               nodeSelector."kubernetes.io/hostname" = gw.node;
               automountServiceAccountToken = false;
+              # dind stops cleanly (sync + unmount) before the VM goes away
+              terminationGracePeriodSeconds = 120;
               initContainers = [
                 {
                   # UUID = first 16 characters of the secret, taken as bytes
@@ -160,7 +191,32 @@ in
                     }
                   ];
                 }
-              ];
+              ]
+              ++ lib.optional cfg.sandbox {
+                # ext4 on the docker disk, once (busybox blkid can't tell a blank disk)
+                name = "format";
+                image = "docker.io/library/alpine:3";
+                securityContext.privileged = true;
+                command = [
+                  "sh"
+                  "-ec"
+                  ''
+                    apk add -q --no-cache e2fsprogs
+                    if dumpe2fs -h /dev/docker-disk >/dev/null 2>&1; then
+                      echo "docker disk: ext4 present"
+                    else
+                      mkfs.ext4 -q -L docker /dev/docker-disk && sync && echo "docker disk: formatted"
+                    fi
+                  ''
+                ];
+                volumeDevices = [
+                  {
+                    name = "docker-disk";
+                    devicePath = "/dev/docker-disk";
+                  }
+                ];
+              };
+              runtimeClassName = if cfg.sandbox then "kata-clh" else null;
               containers = [
                 {
                   name = "runner";
@@ -202,30 +258,74 @@ in
                     }
                   ];
                 }
-                {
+                ({
                   # Unix socket only (no TCP listener other pods could reach);
                   # group 1000 so the runner (uid/gid 1000) can use it
                   name = "dind";
                   image = "docker.io/library/docker:29.10.1-dind";
-                  command = [
-                    "dind"
-                    "dockerd"
-                    "--host=unix://${socket}"
-                    "--group=1000"
-                  ];
-                  securityContext.privileged = true;
-                  volumeMounts = [
-                    {
-                      name = "dind-socket";
-                      mountPath = "/run/dind";
-                    }
-                    {
-                      name = "data";
-                      mountPath = "/var/lib/docker";
-                      subPath = "docker";
-                    }
-                  ];
+                  securityContext.privileged = true; # inside its VM when sandboxed
                 }
+                // (
+                  if cfg.sandbox then
+                    {
+                      command = [
+                        "sh"
+                        "-ec"
+                        ''
+                          mkdir -p /var/lib/docker
+                          mount -t ext4 /dev/docker-disk /var/lib/docker
+                          dind dockerd --host=unix://${socket} --group=1000 &
+                          pid=$!
+                          # Stop dockerd and flush to the disk before the VM is torn down
+                          trap 'kill -TERM $pid; wait $pid; sync; umount /var/lib/docker' TERM INT
+                          wait $pid
+                        ''
+                      ];
+                      # Kata sizes the VM from the limits (base VM: 1 vCPU, 2 GiB)
+                      resources = {
+                        requests = {
+                          cpu = "2";
+                          memory = "4Gi";
+                        };
+                        limits = {
+                          cpu = "12";
+                          memory = "24Gi";
+                        };
+                      };
+                      volumeDevices = [
+                        {
+                          name = "docker-disk";
+                          devicePath = "/dev/docker-disk";
+                        }
+                      ];
+                      volumeMounts = [
+                        {
+                          name = "dind-socket";
+                          mountPath = "/run/dind";
+                        }
+                      ];
+                    }
+                  else
+                    {
+                      command = [
+                        "dind"
+                        "dockerd"
+                        "--host=unix://${socket}"
+                        "--group=1000"
+                      ];
+                      volumeMounts = [
+                        {
+                          name = "dind-socket";
+                          mountPath = "/run/dind";
+                        }
+                        {
+                          name = "data";
+                          mountPath = "/var/lib/docker";
+                          subPath = "docker";
+                        }
+                      ];
+                    }
+                ))
               ];
               volumes = [
                 {
@@ -238,14 +338,21 @@ in
                   secret.secretName = "runner-secret";
                 }
                 {
+                  # In a Kata VM only a memory-backed emptyDir is local to the guest;
+                  # the default one is shared via virtio-fs, where unix sockets don't
+                  # work between containers
                   name = "dind-socket";
-                  emptyDir = { };
+                  emptyDir = lib.optionalAttrs cfg.sandbox { medium = "Memory"; };
                 }
                 {
                   name = "data";
                   persistentVolumeClaim.claimName = "runner-data";
                 }
-              ];
+              ]
+              ++ lib.optional cfg.sandbox {
+                name = "docker-disk";
+                persistentVolumeClaim.claimName = "runner-docker";
+              };
             };
           };
         };

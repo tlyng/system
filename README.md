@@ -108,7 +108,7 @@ Kata Containers VM (Cloud Hypervisor, own kernel); "privileged" then only means 
 the VM. Costs ~1 s start and ~150 MB RAM per pod (RuntimeClass overhead); not for GPU pods.
 
 Forgejo Actions run on `modules/nixos/k8s/forgejo-runner.nix`: one runner pod on ripper with a
-privileged Docker-in-Docker sidecar, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest`,
+privileged Docker-in-Docker sidecar, inside a Kata VM (`kata-clh`) so jobs are confined to it, 4 jobs at a time, `runs-on: docker`, `ubuntu-latest`,
 `ubuntu-24.04`, or the images from git.tlyng.no/ci/images: `base`, `go`, `rust`, `release`, `go-release`, `rust-release`. Jobs get the Docker socket, so `docker build`/`push` work. The runner registers offline
 with a hand-made secret; the one-time commands are at the top of that file.
 

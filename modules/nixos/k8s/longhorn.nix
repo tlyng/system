@@ -32,6 +32,26 @@ in
     # Longhorn runs host tools (iscsiadm, mount, ...) via nsenter with an FHS PATH
     systemd.tmpfiles.rules = [ "L+ /usr/local/bin - - - - /run/current-system/sw/bin/" ];
 
+    # Single replica, kept on the consuming node: for caches/scratch (e.g. the CI
+    # runner's Docker disk) where copying to the other node is wasted I/O
+    services.k3s.manifests.longhorn-single = lib.mkIf isServer {
+      content = {
+        apiVersion = "storage.k8s.io/v1";
+        kind = "StorageClass";
+        metadata.name = "longhorn-single";
+        provisioner = "driver.longhorn.io";
+        allowVolumeExpansion = true;
+        reclaimPolicy = "Delete";
+        volumeBindingMode = "Immediate";
+        parameters = {
+          numberOfReplicas = "1";
+          dataLocality = "strict-local";
+          staleReplicaTimeout = "30";
+          fsType = "ext4";
+        };
+      };
+    };
+
     services.k3s.autoDeployCharts.longhorn = lib.mkIf isServer {
       name = "longhorn";
       repo = "https://charts.longhorn.io";
