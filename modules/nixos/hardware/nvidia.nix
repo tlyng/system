@@ -21,6 +21,10 @@ in
       default = true;
       description = "Open kernel module. Turing (RTX 20xx) and newer only; Pascal (GTX 10xx) needs false.";
     };
+    earlyLoad = lib.mkEnableOption ''
+      the driver in the initrd, for a graphical boot splash (Plymouth) on a
+      desktop whose screen hangs off the NVIDIA card. Not for hybrid laptops: their
+      panel is on the iGPU (i915)'';
     package = lib.mkOption {
       type = lib.types.package;
       default = config.boot.kernelPackages.nvidiaPackages.stable;
@@ -79,15 +83,17 @@ in
 
     boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
-    # NVIDIA as the only GPU: load the driver in the initrd, so Plymouth (and the LUKS
-    # prompt) get a native-resolution framebuffer instead of a black screen/fallback.
-    # Hybrid laptops show the boot splash on the iGPU (i915 in the initrd).
-    boot.initrd.kernelModules = lib.mkIf (!hybrid) [
+    # Load the driver in the initrd, so Plymouth (and the LUKS prompt) get a
+    # native-resolution framebuffer instead of a black screen/fallback.
+    boot.initrd.kernelModules = lib.mkIf cfg.earlyLoad [
       "nvidia"
       "nvidia_modeset"
       "nvidia_uvm"
       "nvidia_drm"
     ];
+    # ...which brings the GSP firmware: ~130 MB per initrd instead of ~50 MB. Keep
+    # fewer boot entries so a 1 GB ESP doesn't fill up.
+    boot.loader.systemd-boot.configurationLimit = lib.mkIf cfg.earlyLoad 5;
 
     # Hybrid: tell Hyprland (aquamarine) which GPUs to use; the first renders.
     # card0/card1 numbering isn't stable, so point at udev symlinks.

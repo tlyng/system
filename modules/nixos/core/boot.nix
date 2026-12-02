@@ -8,7 +8,7 @@ in
   config = lib.mkIf cfg.enable {
     boot.loader.systemd-boot = {
       enable = true;
-      configurationLimit = 10;
+      configurationLimit = lib.mkDefault 10;
       editor = false;
     };
     boot.loader.efi.canTouchEfiVariables = true;

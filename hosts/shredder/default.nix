@@ -14,7 +14,10 @@
       media.enable = true;
     };
 
-    hardware.nvidia.enable = true;
+    hardware.nvidia = {
+      enable = true;
+      earlyLoad = true; # Plymouth on the G9
+    };
 
     # Noctalia instead of Caelestia (the default); "classic" = waybar & co.
     desktop.hyprland.shell = "noctalia";
