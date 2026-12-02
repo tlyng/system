@@ -100,10 +100,12 @@ in
         Type = "oneshot";
         RemainAfterExit = true;
         ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
-        # Only the first time: afterwards the wallpaper picked in the shell sticks
+        # Only while the shell still shows nothing or its built-in default: a
+        # wallpaper picked in the shell sticks
         ExecStart = toString (
           pkgs.writeShellScript "caelestia-initial-wallpaper" ''
-            [ -s "''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt" ] && exit 0
+            current=$(cat "''${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/wallpaper/path.txt" 2>/dev/null || true)
+            case "$current" in "" | */share/caelestia-shell/assets/*) ;; *) exit 0 ;; esac
             exec ${lib.getExe' config.programs.caelestia.cli.package "caelestia"} wallpaper -f ${wallpaperDir}/${wallpaperName}
           ''
         );
