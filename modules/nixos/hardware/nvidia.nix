@@ -79,6 +79,16 @@ in
 
     boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
+    # NVIDIA as the only GPU: load the driver in the initrd, so Plymouth (and the LUKS
+    # prompt) get a native-resolution framebuffer instead of a black screen/fallback.
+    # Hybrid laptops show the boot splash on the iGPU (i915 in the initrd).
+    boot.initrd.kernelModules = lib.mkIf (!hybrid) [
+      "nvidia"
+      "nvidia_modeset"
+      "nvidia_uvm"
+      "nvidia_drm"
+    ];
+
     # Hybrid: tell Hyprland (aquamarine) which GPUs to use; the first renders.
     # card0/card1 numbering isn't stable, so point at udev symlinks.
     #   intel primary:  iGPU only (otherwise it opens the dGPU too and keeps it awake)
