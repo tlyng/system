@@ -180,6 +180,10 @@ hyprlock/hypridle, awww). Keys that differ:
 
 ### Ultrawide layouts (Odyssey G9, 5120x1440)
 
+Only on hosts with a monitor wider than 21:9 (`vars.ultrawide`, from `my.monitors`). Other
+screens get three presets: `mod alt 1` master left 55%, `mod alt 2` scrolling, `mod alt 3`
+dwindle.
+
 The default is master-center: a single window sits centered at 50% width, and later windows
 fill 25% stacks on the left and right. Presets apply to the current workspace only:
 
