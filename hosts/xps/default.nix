@@ -75,6 +75,8 @@
     themePackages = [ (pkgs.callPackage ../../pkgs/plymouth-andrea { }) ];
   };
   stylix.targets.plymouth.enable = false;
+  # Straight to the splash: the systemd-boot menu shows only while Space is held
+  boot.loader.timeout = 0;
 
   # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
   services.fwupd.enable = true;
