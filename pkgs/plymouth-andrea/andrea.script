@@ -1,0 +1,347 @@
+// Andrea: pink building-block Plymouth theme
+// Design space is 1920x1200 (16:10). Images are drawn at 2x and scaled once at
+// start-up, so the same theme is sharp on both the 1920x1200 and 3456x2160 XPS panels.
+
+Window.SetBackgroundTopColor(1.0, 0.55, 0.78);
+Window.SetBackgroundBottomColor(0.61, 0.36, 0.96);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+S = Math.Min(W / 1920, H / 1200);
+OX = (W - 1920 * S) / 2;
+OY = (H - 1200 * S) / 2;
+PI = 3.14159265;
+
+// load an image drawn at 2x and scale it to the screen (k = extra scale)
+fun load(name, k) {
+  img = Image(name);
+  return img.Scale(Math.Int(img.GetWidth() * global.S * k / 2 + 0.5), Math.Int(img.GetHeight() * global.S * k / 2 + 0.5));
+}
+
+// centre an image's sprite on a design-space point
+fun put(spr, img, cx, cy) {
+  spr.SetX(Math.Int(global.OX + cx * global.S - img.GetWidth() / 2));
+  spr.SetY(Math.Int(global.OY + cy * global.S - img.GetHeight() / 2));
+}
+
+fun clamp01(v) {
+  if (v < 0) {
+    return 0;
+  }
+  if (v > 1) {
+    return 1;
+  }
+  return v;
+}
+
+fun ease_out_back(p) {
+  q = p - 1;
+  return 1 + 2.70158 * q * q * q + 1.70158 * q * q;
+}
+
+// ---------- background ----------
+bg_raw = Image("background.png");
+bg = Sprite(bg_raw.Scale(W, H));
+bg.SetPosition(0, 0, -100);
+
+// ---------- floating cubes ----------
+cube_x[0] = 300;
+cube_x[1] = 1640;
+cube_x[2] = 470;
+cube_x[3] = 1470;
+cube_x[4] = 1780;
+cube_x[5] = 130;
+cube_y[0] = 490;
+cube_y[1] = 580;
+cube_y[2] = 740;
+cube_y[3] = 420;
+cube_y[4] = 940;
+cube_y[5] = 700;
+cube_s[0] = 1.0;
+cube_s[1] = 1.0;
+cube_s[2] = 0.6;
+cube_s[3] = 0.5;
+cube_s[4] = 0.75;
+cube_s[5] = 0.45;
+cube_r[0] = -0.14;
+cube_r[1] = 0.17;
+cube_r[2] = 0;
+cube_r[3] = 0;
+cube_r[4] = 0;
+cube_r[5] = 0;
+for (i = 0; i < 6; i++) {
+  img = load("cube.png", cube_s[i]);
+  if (cube_r[i] != 0) {
+    img = img.Rotate(cube_r[i]);
+  }
+  cube_img[i] = img;
+  cube[i] = Sprite(img);
+  cube[i].SetZ(-50);
+  put(cube[i], img, cube_x[i], cube_y[i]);
+}
+
+// ---------- sparkles ----------
+spark_x[0] = 560;
+spark_x[1] = 1380;
+spark_x[2] = 1250;
+spark_x[3] = 640;
+spark_x[4] = 1700;
+spark_x[5] = 220;
+spark_x[6] = 1120;
+spark_y[0] = 310;
+spark_y[1] = 260;
+spark_y[2] = 700;
+spark_y[3] = 620;
+spark_y[4] = 420;
+spark_y[5] = 380;
+spark_y[6] = 1020;
+spark_s[0] = 1.0;
+spark_s[1] = 1.0;
+spark_s[2] = 0.6;
+spark_s[3] = 0.5;
+spark_s[4] = 0.7;
+spark_s[5] = 0.55;
+spark_s[6] = 0.5;
+for (i = 0; i < 7; i++) {
+  img = load("spark.png", spark_s[i]);
+  spark[i] = Sprite(img);
+  spark[i].SetZ(-40);
+  put(spark[i], img, spark_x[i], spark_y[i]);
+}
+
+// ---------- heart built from blocks ----------
+cell_x[0] = 820;
+cell_x[1] = 876;
+cell_x[2] = 988;
+cell_x[3] = 1044;
+cell_x[4] = 764;
+cell_x[5] = 820;
+cell_x[6] = 876;
+cell_x[7] = 932;
+cell_x[8] = 988;
+cell_x[9] = 1044;
+cell_x[10] = 1100;
+cell_x[11] = 764;
+cell_x[12] = 820;
+cell_x[13] = 876;
+cell_x[14] = 932;
+cell_x[15] = 988;
+cell_x[16] = 1044;
+cell_x[17] = 1100;
+cell_x[18] = 820;
+cell_x[19] = 876;
+cell_x[20] = 932;
+cell_x[21] = 988;
+cell_x[22] = 1044;
+cell_x[23] = 876;
+cell_x[24] = 932;
+cell_x[25] = 988;
+cell_x[26] = 932;
+cell_y[0] = 260;
+cell_y[1] = 260;
+cell_y[2] = 260;
+cell_y[3] = 260;
+cell_y[4] = 316;
+cell_y[5] = 316;
+cell_y[6] = 316;
+cell_y[7] = 316;
+cell_y[8] = 316;
+cell_y[9] = 316;
+cell_y[10] = 316;
+cell_y[11] = 372;
+cell_y[12] = 372;
+cell_y[13] = 372;
+cell_y[14] = 372;
+cell_y[15] = 372;
+cell_y[16] = 372;
+cell_y[17] = 372;
+cell_y[18] = 428;
+cell_y[19] = 428;
+cell_y[20] = 428;
+cell_y[21] = 428;
+cell_y[22] = 428;
+cell_y[23] = 484;
+cell_y[24] = 484;
+cell_y[25] = 484;
+cell_y[26] = 540;
+cell_rank[0] = 23;
+cell_rank[1] = 24;
+cell_rank[2] = 25;
+cell_rank[3] = 26;
+cell_rank[4] = 16;
+cell_rank[5] = 17;
+cell_rank[6] = 18;
+cell_rank[7] = 19;
+cell_rank[8] = 20;
+cell_rank[9] = 21;
+cell_rank[10] = 22;
+cell_rank[11] = 9;
+cell_rank[12] = 10;
+cell_rank[13] = 11;
+cell_rank[14] = 12;
+cell_rank[15] = 13;
+cell_rank[16] = 14;
+cell_rank[17] = 15;
+cell_rank[18] = 4;
+cell_rank[19] = 5;
+cell_rank[20] = 6;
+cell_rank[21] = 7;
+cell_rank[22] = 8;
+cell_rank[23] = 1;
+cell_rank[24] = 2;
+cell_rank[25] = 3;
+cell_rank[26] = 0;
+NCELLS = 27;
+block_img = load("block.png", 1);
+shadow_img = load("block-shadow.png", 1);
+for (i = 0; i < NCELLS; i++) {
+  blk[i] = Sprite(block_img);
+  blk[i].SetZ(20);
+  blk[i].SetOpacity(0);
+  shd[i] = Sprite(shadow_img);
+  shd[i].SetZ(10);
+  shd[i].SetOpacity(0);
+}
+
+// assembled heart at four pulse sizes, swapped in once the blocks have landed
+for (k = 0; k < 4; k++) {
+  heart_img[k] = load("heart-" + k + ".png", 1);
+}
+heart = Sprite(heart_img[0]);
+heart.SetZ(20);
+heart.SetOpacity(0);
+put(heart, heart_img[0], 960, 434);
+beat[0] = 1;
+beat[1] = 2;
+beat[2] = 3;
+beat[3] = 3;
+beat[4] = 2;
+beat[5] = 1;
+beat[6] = 0;
+beat[7] = 0;
+beat[8] = 0;
+beat[9] = 0;
+beat[10] = 1;
+beat[11] = 2;
+beat[12] = 2;
+beat[13] = 1;
+beat[14] = 0;
+NBEAT = 15;
+
+// ---------- name ----------
+word_img = load("wordmark.png", 1);
+word = Sprite(word_img);
+word.SetZ(30);
+word.SetOpacity(0);
+
+// ---------- password prompt (LUKS) ----------
+label_img = load("label.png", 1);
+box_img = load("box.png", 1);
+hint_img = load("hint.png", 1);
+pw_label = Sprite(label_img);
+pw_box = Sprite(box_img);
+pw_hint = Sprite(hint_img);
+put(pw_label, label_img, 960.0, 708.0);
+put(pw_box, box_img, 960.0, 804.0);
+put(pw_hint, hint_img, 959.9921875, 875.0);
+pw_label.SetZ(40); pw_box.SetZ(40); pw_hint.SetZ(40);
+bullet_img = load("bullet.png", 1);
+MAXB = 14;
+for (i = 0; i < MAXB; i++) {
+  bul[i] = Sprite(bullet_img);
+  bul[i].SetZ(50);
+  bul[i].SetOpacity(0);
+  put(bul[i], bullet_img, 730 + i * 34, 784);
+}
+
+mode = "normal";
+nbullets = 0;
+pw_alpha = 0;
+word_alpha = 0;
+t = 0;
+
+// ---------- animation, called 50 times a second ----------
+fun refresh() {
+  global.t = global.t + 1;
+  t = global.t;
+
+  // cubes bob up and down, sparkles twinkle
+  for (i = 0; i < 6; i++) {
+    dy = 14 * Math.Sin(t * 2 * global.PI / 210 + i * 1.1);
+    put(global.cube[i], global.cube_img[i], global.cube_x[i], global.cube_y[i] + dy);
+  }
+  for (i = 0; i < 7; i++) {
+    global.spark[i].SetOpacity(0.2 + 0.8 * (0.5 + 0.5 * Math.Sin(t * 2 * global.PI / 120 + i * 0.9)));
+  }
+
+  // blocks drop in, bottom row first, then the full heart beats
+  if (t < 110) {
+    for (i = 0; i < global.NCELLS; i++) {
+      p = clamp01((t - global.cell_rank[i] * 3) / 24);
+      dy = -420 * (1 - ease_out_back(p));
+      a = clamp01(p * 5);
+      x = global.OX + global.cell_x[i] * global.S;
+      y = global.OY + (global.cell_y[i] + dy) * global.S;
+      global.blk[i].SetX(Math.Int(x - 2 * global.S));
+      global.blk[i].SetY(Math.Int(y - 2 * global.S));
+      global.blk[i].SetOpacity(a);
+      global.shd[i].SetX(Math.Int(x + 12 * global.S));
+      global.shd[i].SetY(Math.Int(y + 12 * global.S));
+      global.shd[i].SetOpacity(a);
+    }
+  }
+  else {
+    if (t < 112) {
+      for (i = 0; i < global.NCELLS; i++) {
+        global.blk[i].SetOpacity(0);
+        global.shd[i].SetOpacity(0);
+      }
+      global.heart.SetOpacity(1);
+    }
+    c = (t - 110) - Math.Int((t - 110) / 120) * 120;
+    k = 0;
+    if (c < global.NBEAT) {
+      k = global.beat[c];
+    }
+    global.heart.SetImage(global.heart_img[k]);
+  }
+
+  // name rises in once the heart is built; it steps aside for the password prompt
+  target = 0;
+  if (t > 100 && global.mode == "normal") {
+    target = 1;
+  }
+  global.word_alpha = global.word_alpha + (target - global.word_alpha) * 0.08;
+  rise = 30 * (1 - global.word_alpha);
+  put(global.word, global.word_img, 960.0, 811.5 + rise);
+  global.word.SetOpacity(global.word_alpha);
+
+  ptarget = 0;
+  if (global.mode == "password") {
+    ptarget = 1;
+  }
+  global.pw_alpha = global.pw_alpha + (ptarget - global.pw_alpha) * 0.15;
+  global.pw_label.SetOpacity(global.pw_alpha);
+  global.pw_box.SetOpacity(global.pw_alpha);
+  global.pw_hint.SetOpacity(global.pw_alpha);
+  for (i = 0; i < global.MAXB; i++) {
+    if (i < global.nbullets) {
+      global.bul[i].SetOpacity(global.pw_alpha);
+    }
+    else {
+      global.bul[i].SetOpacity(0);
+    }
+  }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+// ---------- callbacks ----------
+fun display_normal() {
+  global.mode = "normal";
+}
+fun display_password(prompt, bullets) {
+  global.mode = "password";
+  global.nbullets = bullets;
+}
+Plymouth.SetDisplayNormalFunction(display_normal);
+Plymouth.SetDisplayPasswordFunction(display_password);

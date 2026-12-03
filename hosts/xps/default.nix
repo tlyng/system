@@ -1,7 +1,7 @@
 # xps: Dell XPS 15 9500 laptop. i9-10885H, 32 GB RAM, 1 TB NVMe, 3840x2400 panel,
 # Intel UHD + GTX 1650 Ti Mobile (PRIME offload), Wi-Fi only (QCA6390).
 # Desktop + development like shredder; not in the k3s cluster (Wi-Fi, sleeps).
-{ inputs, lib, ... }:
+{ inputs, lib, pkgs, ... }:
 {
   imports = [
     ./hardware.nix
@@ -66,6 +66,15 @@
     sshKeys = [ ];
     rootSsh = true;
   };
+
+  # Andrea's own boot splash (pkgs/plymouth-andrea): pink block heart, and the
+  # LUKS prompt inside it. Plymouth is on for all hosts (core/boot.nix) and the
+  # initrd already loads i915 for the panel; Stylix's splash steps aside.
+  boot.plymouth = {
+    theme = "andrea";
+    themePackages = [ (pkgs.callPackage ../../pkgs/plymouth-andrea { }) ];
+  };
+  stylix.targets.plymouth.enable = false;
 
   # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
   services.fwupd.enable = true;

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Andrea
+Description=Pink building-block boot splash with LUKS prompt (16:10)
+ModuleName=script
+
+[script]
+ImageDir=@THEMEDIR@
+ScriptFile=@THEMEDIR@/andrea.script
