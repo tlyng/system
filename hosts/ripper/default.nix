@@ -19,6 +19,7 @@
       enable = true;
       clientKeys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMAFnSI0dzZ1rcazm541zmi4ddnF6hgU3GHuwmDOXfxm nix-builder@xps"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHfggCPsmZ7NdyPtS7BxUTIt0LAsi1ZfFr1KNMW5GJVT nix-builder@shredder"
       ];
     };
 
