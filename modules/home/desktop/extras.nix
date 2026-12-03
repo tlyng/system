@@ -143,10 +143,10 @@ in
     xdg.mimeApps = {
       enable = true;
       defaultApplications = {
-        "text/html" = "zen-beta.desktop";
-        "application/xhtml+xml" = "zen-beta.desktop";
-        "x-scheme-handler/http" = "zen-beta.desktop";
-        "x-scheme-handler/https" = "zen-beta.desktop";
+        "text/html" = "google-chrome.desktop";
+        "application/xhtml+xml" = "google-chrome.desktop";
+        "x-scheme-handler/http" = "google-chrome.desktop";
+        "x-scheme-handler/https" = "google-chrome.desktop";
         "inode/directory" = "org.gnome.Nautilus.desktop";
         "application/pdf" = "org.pwmt.zathura.desktop";
         "image/png" = "imv.desktop";

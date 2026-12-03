@@ -9,6 +9,7 @@ in
     programs.firefox.enable = true;
 
     environment.systemPackages = with pkgs; [
+      google-chrome # default browser (modules/home/desktop/extras.nix)
       brave
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default # Zen (Firefox-based)
       slack

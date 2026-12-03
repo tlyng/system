@@ -164,7 +164,7 @@ awww). Keys that differ:
 | `mod Return` / `mod T` | ghostty |
 | `mod Space` / `mod P` | walker (`/` providers, `.` files, `:` emoji, `=` calc, `$` clipboard) |
 | `mod V` | clipboard history |
-| `mod B`, `mod W` / `mod shift W` | zen (default browser) / firefox |
+| `mod B`, `mod W` / `mod shift W` | Chrome (default browser) / firefox |
 | `mod E` / `mod shift E` | nautilus / yazi |
 | `mod Q` | close window |
 | `mod F` / `mod M` | fullscreen / maximize |
