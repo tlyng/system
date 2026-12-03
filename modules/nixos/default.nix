@@ -3,6 +3,7 @@
   imports = [
     ./core/boot.nix
     ./core/nix.nix
+    ./core/build-server.nix
     ./core/locale.nix
     ./core/fonts.nix
     ./core/networking.nix

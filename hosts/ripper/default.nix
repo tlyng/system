@@ -13,6 +13,15 @@
       development.enable = true;
     };
 
+    # Builds for shredder and xps, and serves its store to them as a binary cache.
+    # clientKeys: each client's /etc/nix/builder_ed25519.pub
+    buildServer = {
+      enable = true;
+      clientKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMAFnSI0dzZ1rcazm541zmi4ddnF6hgU3GHuwmDOXfxm nix-builder@xps"
+      ];
+    };
+
     # GUI editors make no sense without a screen
     dev.ai.ides.enable = false;
 

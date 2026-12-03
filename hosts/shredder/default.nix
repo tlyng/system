@@ -67,5 +67,13 @@
     sort-key z-ubuntu
   '';
 
+  # Builds go to ripper, and ripper's store is the first binary cache
+  # (modules/nixos/core/build-server.nix)
+  my.buildClient = {
+    enable = true;
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIItWXQw+9zrbFQ+8tMBV1U03xv2vOjcPkWEHAhbAfIC+";
+    cacheKey = "ripper-1:7AOMwLfZjzMt1U5nRx+7YwZKF/7O0yXgIXEWMT51BPo=";
+  };
+
   system.stateVersion = "26.11";
 }
