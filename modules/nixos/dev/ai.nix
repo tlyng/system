@@ -13,7 +13,7 @@ in
 
     extraAgents.enable = lib.mkEnableOption "more agent CLIs to try (amp, crush, goose, qwen, cursor-agent, copilot)";
 
-    ides.enable = lib.mkEnableOption "agentic IDEs (antigravity, cursor, zed)";
+    ides.enable = lib.mkEnableOption "agentic IDEs (antigravity, cursor, zed) and the Claude, Codex and Antigravity desktop apps";
 
     local = {
       enable = lib.mkEnableOption "a local LLM stack: ollama (CUDA) + open-webui";
@@ -69,11 +69,17 @@ in
     })
 
     (lib.mkIf cfg.ides.enable {
-      environment.systemPackages = with pkgs; [
-        antigravity-ide
-        code-cursor
-        zed-editor
-      ];
+      environment.systemPackages =
+        (with pkgs; [
+          antigravity-ide
+          code-cursor
+          zed-editor
+        ])
+        ++ (with agents; [
+          claude-desktop # Claude app (chat, Cowork, Claude Code)
+          chatgpt # OpenAI's desktop app: ChatGPT and Codex
+          antigravity-hub # Antigravity's agent manager (the IDE is antigravity-ide)
+        ]);
     })
 
     (lib.mkIf cfg.local.enable {
