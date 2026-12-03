@@ -72,6 +72,14 @@ in
     services.gvfs.enable = true; # trash, mtp, smb in nautilus
     services.udisks2.enable = true;
     services.gnome.gnome-keyring.enable = true;
+    # gcr-ssh-agent (on with the keyring) only tells systemd's user environment where
+    # it is; Hyprland, and every terminal started from it, never heard. Export it at
+    # login (also for SSH logins), unless an agent is already set (ssh -A).
+    environment.extraInit = ''
+      if [ -z "''${SSH_AUTH_SOCK:-}" ] && [ -n "''${XDG_RUNTIME_DIR:-}" ]; then
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+      fi
+    '';
     programs.dconf.enable = true;
 
     environment.systemPackages = with pkgs; [
