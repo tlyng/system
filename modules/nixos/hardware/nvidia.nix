@@ -80,7 +80,7 @@ in
       powerManagement.enable = true; # preserve VRAM across suspend
       # Offload with an Intel desktop: power the GPU down while nothing uses it
       powerManagement.finegrained = hybrid && !nvidiaPrimary;
-      nvidiaSettings = true;
+      nvidiaSettings = config.my.profiles.desktop.enable; # GTK GUI
       prime = lib.mkIf cfg.prime.offload {
         offload = {
           enable = true;
@@ -89,8 +89,6 @@ in
         inherit (cfg.prime) intelBusId nvidiaBusId;
       };
     };
-
-    boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
 
     # Load the driver in the initrd, so Plymouth (and the LUKS prompt) get a
     # native-resolution framebuffer instead of a black screen/fallback.
