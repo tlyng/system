@@ -4,6 +4,13 @@
 #   Kingston A2000 1TB   -> /srv: general data (btrfs)
 #   Kingston FURY 1.8TB  -> /var/lib/longhorn: Longhorn (k3s storage), ext4
 {
+  # Mount /home and /var/log in the initrd: users are created during activation,
+  # which runs before systemd mounts /home, so a new user's home directory would
+  # land on the root subvolume underneath the mount point; same for early logs
+  # in /var/log (see hosts/xps/disko.nix)
+  fileSystems."/home".neededForBoot = true;
+  fileSystems."/var/log".neededForBoot = true;
+
   disko.devices.disk = {
     main = {
       type = "disk";

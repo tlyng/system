@@ -7,6 +7,13 @@
 # disko-install reads the LUKS passphrase from /tmp/secret.key at format time:
 #   echo -n 'your passphrase' > /tmp/secret.key
 {
+  # Mount /home and /var/log in the initrd: users are created during activation,
+  # which runs before systemd mounts /home, so a new user's home directory would
+  # land on the root subvolume underneath the mount point; same for early logs
+  # in /var/log (see hosts/xps/disko.nix)
+  fileSystems."/home".neededForBoot = true;
+  fileSystems."/var/log".neededForBoot = true;
+
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/disk/by-id/nvme-KINGSTON_SFYRD2000G_50026B7686927416";

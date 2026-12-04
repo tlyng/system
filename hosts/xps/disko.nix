@@ -7,6 +7,8 @@
   # before systemd mounts /home, so a new user's home directory otherwise lands
   # on the root subvolume underneath the mount point (andrea, 2026-12-02)
   fileSystems."/home".neededForBoot = true;
+  # Same for /var/log: activation and early services log before it's mounted
+  fileSystems."/var/log".neededForBoot = true;
 
   disko.devices.disk.main = {
     type = "disk";
