@@ -1,5 +1,5 @@
 # ripper: Threadripper 1950X, 128 GB RAM, GTX 1080 Ti. Headless server:
-# remote builds/cache and k3s server later (see the plan in the README).
+# remote builds/cache and the k3s server.
 { config, ... }:
 {
   imports = [
@@ -28,12 +28,16 @@
 
     # k3s server; shredder joins as an agent
     k8s = {
-      k3s.enable = true;
+      k3s = {
+        enable = true;
+        # Agents join with this, not the server token (setup: modules/nixos/k8s/k3s.nix)
+        agentTokenFile = "/var/lib/rancher/k3s/agent-token";
+      };
       nvidia.enable = true; # GTX 1080 Ti; also deploys the device plugin
       kata.enable = true; # RuntimeClass kata-clh (Cloud Hypervisor VMs)
       cilium = {
         enable = true;
-        apiHost = "10.0.1.14";
+        apiHost = config.my.k8s.nodeAddresses.ripper;
         lbPool = {
           start = "10.0.1.240";
           stop = "10.0.1.250";

@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   imports = [
     ./hardware.nix
@@ -19,17 +19,17 @@
       earlyLoad = true; # Plymouth on the G9
     };
 
-    # Noctalia instead of Caelestia (the default); "classic" = waybar & co.
+    # Noctalia instead of Caelestia (the default)
     desktop.hyprland.shell = "noctalia";
 
-    # Joins ripper's cluster. Token: copy ripper's server/node-token to tokenFile
+    # Joins ripper's cluster with its agent token (setup: modules/nixos/k8s/k3s.nix)
     k8s = {
       nvidia.enable = true; # RTX 4090
       kata.enable = true;
       k3s = {
         enable = true;
         role = "agent";
-        serverAddr = "https://10.0.1.14:6443";
+        serverAddr = "https://${config.my.k8s.nodeAddresses.ripper}:6443";
         tokenFile = "/var/lib/rancher/k3s/token";
       };
       cilium.enable = true; # chart and settings live on ripper
@@ -37,7 +37,7 @@
       # sandbox-omp: omp in throwaway Kata VMs, credentials via a local auth gateway
       agentSandbox = {
         enable = true;
-        gatewayAddress = "10.0.1.7";
+        gatewayAddress = config.my.k8s.nodeAddresses.shredder;
       };
     };
     hardware.zsa.enable = true; # Voyager

@@ -1,4 +1,20 @@
 # k3s node. ripper is the (single) server; shredder joins as an agent.
+#
+# Agents join with an agent-only token (agentTokenFile on the server): unlike the
+# server token (node-token) it can't join servers or decrypt the bootstrap data.
+# One-time setup (docs.k3s.io/cli/token), as root:
+#   1. On the server, the token's password (k3s creates one like this at start if
+#      the file is missing, so it never crash-loops on it):
+#        (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' \
+#          > /var/lib/rancher/k3s/agent-token)
+#   2. Switch the server; k3s restarts with --agent-token-file. Agents that joined
+#      with the server token keep working: it still admits agents.
+#   3. On the server, print the agent token in secure format (cluster CA hash from
+#      the server token, user "node"):
+#        echo "$(sed 's/::.*//' /var/lib/rancher/k3s/server/token)::node:$(cat /var/lib/rancher/k3s/agent-token)"
+#   4. On each agent, write that line to tokenFile (/var/lib/rancher/k3s/token) with
+#      mode 0600, then `systemctl restart k3s`.
+# A new agent token takes the same steps 2-4; agents with the old one fail to rejoin.
 {
   config,
   lib,
@@ -8,6 +24,17 @@
 let
   cfg = config.my.k8s.k3s;
   node = config.networking.hostName;
+  # The other nodes: node-to-node ports are open to these only
+  peers = lib.attrValues (removeAttrs config.my.k8s.nodeAddresses [ node ]);
+  allowFromPeers =
+    proto: ports:
+    lib.optionalString (ports != [ ]) (
+      lib.concatMapStrings (addr: ''
+        iptables -A nixos-fw -p ${proto} -m multiport --dports ${
+          lib.concatMapStringsSep "," toString ports
+        } -s ${addr} -j nixos-fw-accept
+      '') peers
+    );
 
   # logind announces a shutdown to the kubelet and to this script at once. The
   # kubelet's graceful shutdown marks the node not-ready, and pods that tolerate
@@ -59,6 +86,30 @@ let
   };
 in
 {
+  options.my.k8s.nodeAddresses = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    # The cluster's nodes, set here once for every host
+    default = {
+      ripper = "10.0.1.14";
+      shredder = "10.0.1.7";
+    };
+    description = "LAN IPv4 address of each cluster node, by hostname.";
+  };
+  options.my.k8s.nodePorts = {
+    tcp = lib.mkOption {
+      type = lib.types.listOf lib.types.port;
+      default = [ ];
+      internal = true;
+      description = "TCP ports open only to the other nodes in nodeAddresses.";
+    };
+    udp = lib.mkOption {
+      type = lib.types.listOf lib.types.port;
+      default = [ ];
+      internal = true;
+      description = "UDP ports open only to the other nodes in nodeAddresses.";
+    };
+  };
+
   options.my.k8s.k3s = {
     enable = lib.mkEnableOption "k3s";
     role = lib.mkOption {
@@ -80,8 +131,19 @@ in
       default = null;
       example = "/var/lib/rancher/k3s/token";
       description = ''
-        Join token file (agents), placed by hand outside the store. Copy it from the
-        server's /var/lib/rancher/k3s/server/node-token. k3s waits until it exists.
+        Join token file (agents), placed by hand outside the store; see the setup at
+        the top of k3s.nix. k3s is skipped while it's missing and starts once it
+        appears.
+      '';
+    };
+    agentTokenFile = lib.mkOption {
+      # A string, not a path: a path literal would copy the secret into the store
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/var/lib/rancher/k3s/agent-token";
+      description = ''
+        Agent-only join token (server), outside the store. Not k3s' own
+        server/agent-token, which k3s writes itself. Created at start if missing.
       '';
     };
   };
@@ -92,6 +154,7 @@ in
       inherit (cfg) role;
       serverAddr = lib.mkIf (cfg.role == "agent") cfg.serverAddr;
       tokenFile = lib.mkIf (cfg.tokenFile != null) cfg.tokenFile;
+      agentTokenFile = lib.mkIf (cfg.agentTokenFile != null) cfg.agentTokenFile;
       extraFlags = lib.optionals (cfg.role == "server") [
         # kubectl as torkel (wheel) without sudo
         "--write-kubeconfig-mode=0640"
@@ -103,16 +166,42 @@ in
       gracefulNodeShutdown.enable = true;
     };
 
-    # Agents: don't start (or crash-loop) until the join token has been placed
+    # Agents: don't start (or crash-loop) until the join token has been placed.
+    # The condition only skips the start; the path unit below starts k3s once the
+    # file is written.
     systemd.services.k3s.unitConfig.ConditionPathExists = lib.mkIf (
       cfg.role == "agent" && cfg.tokenFile != null
     ) cfg.tokenFile;
+    systemd.paths.k3s-token = lib.mkIf (cfg.role == "agent" && cfg.tokenFile != null) {
+      wantedBy = [ "multi-user.target" ];
+      # PathChanged, not PathExists: the latter would restart k3s after every stop
+      pathConfig = {
+        PathChanged = cfg.tokenFile;
+        Unit = "k3s.service";
+      };
+    };
+
+    # k3s exits on a missing --agent-token-file; Restart=always would crash-loop it
+    systemd.services.k3s.preStart = lib.mkIf (cfg.agentTokenFile != null) ''
+      if [ ! -s ${lib.escapeShellArg cfg.agentTokenFile} ]; then
+        (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > ${lib.escapeShellArg cfg.agentTokenFile})
+      fi
+    '';
 
     environment.variables.KUBECONFIG = lib.mkIf (cfg.role == "server") "/etc/rancher/k3s/k3s.yaml";
 
+    my.k8s.nodePorts = {
+      tcp = [ 10250 ]; # kubelet (API server, metrics)
+      udp = [ 8472 ]; # vxlan between nodes (flannel or Cilium)
+    };
+
     networking.firewall = {
-      allowedTCPPorts = [ 10250 ] ++ lib.optional (cfg.role == "server") 6443;
-      allowedUDPPorts = [ 8472 ]; # vxlan between nodes (flannel or Cilium)
+      # 6443 stays open to the LAN: kubectl from the desktops
+      allowedTCPPorts = lib.optional (cfg.role == "server") 6443;
+      # iptables backend (nftables is off). nixos-fw is flushed on every firewall
+      # (re)start, so these need no stop commands.
+      extraCommands =
+        allowFromPeers "tcp" config.my.k8s.nodePorts.tcp + allowFromPeers "udp" config.my.k8s.nodePorts.udp;
       trustedInterfaces = lib.mkIf (!config.my.k8s.cilium.enable) [
         "cni0"
         "flannel.1"

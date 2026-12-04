@@ -111,12 +111,13 @@ in
       ];
     };
 
+    # Node-to-node only (rules in k3s.nix, with 8472/udp vxlan)
+    my.k8s.nodePorts.tcp = [
+      4240 # cilium-health
+      4244 # hubble (relay reads each node)
+    ];
+
     networking.firewall = {
-      allowedTCPPorts = [
-        4240 # cilium-health
-        4244 # hubble (relay reads each node)
-      ];
-      # 8472/udp (vxlan) is already open from k3s.nix
       trustedInterfaces = [
         "cilium_host"
         "cilium_net"
