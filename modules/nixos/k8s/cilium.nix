@@ -60,6 +60,10 @@ in
         # Restart the agents when their config changes (otherwise a chart upgrade
         # only updates the ConfigMap and the running agents keep the old settings)
         rollOutCiliumPods = true;
+        # toFQDNs policies (agent-sandbox): in transparent mode the DNS proxy forwards
+        # with the pod's address and CoreDNS' replies never reach it from Kata VMs
+        # (lookups time out); from the node's address they come back to the proxy
+        dnsProxy.enableTransparentMode = false;
         k8sServiceHost = cfg.apiHost;
         k8sServicePort = 6443;
         ipam.mode = "kubernetes"; # use the pod CIDRs k3s assigns each node (10.42.x.0/24)

@@ -66,6 +66,8 @@
         enable = true;
         replicaCount = 2; # one copy on each node
       };
+      # Namespace, network policy and driver account for sandbox-omp (runs on shredder)
+      agentSandbox.enable = true;
     };
 
     hardware.nvidia = {

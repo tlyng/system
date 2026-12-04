@@ -34,6 +34,11 @@
       };
       cilium.enable = true; # chart and settings live on ripper
       longhorn.enable = true;
+      # sandbox-omp: omp in throwaway Kata VMs, credentials via a local auth gateway
+      agentSandbox = {
+        enable = true;
+        gatewayAddress = "10.0.1.7";
+      };
     };
     hardware.zsa.enable = true; # Voyager
     hardware.headset = {

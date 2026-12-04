@@ -123,6 +123,18 @@ nix shell nixpkgs#apacheHttpd -c htpasswd -nB torkel \
 docker login oci.tlyng.no   # or: podman login / helm registry login / oras login
 ```
 
+Agent sandbox (`modules/nixos/k8s/agent-sandbox`): `sandbox-omp "<task>"` on shredder copies the
+current git worktree (tracked and untracked files, no ignored ones, no history) into a fresh
+`kata-clh` VM, runs omp there and prints its answer; the changes come back as a patch under
+`~/.local/state/agent-sandbox/<pod>/` and are never applied for you. No credentials enter the VM:
+a user service runs omp's auth broker on your `~/.omp` logins plus an auth gateway on
+10.0.1.7:4000, and the VM gets a client token limited to `my.k8s.agentSandbox.models`. The pods
+can reach only the gateway, DNS, GitHub and cache.nixos.org (for `nix eval`), and the script uses
+a service account that can only manage pods in `agent-sandbox`, and only as Kata VMs (an admission
+policy rejects anything else; Pod Security `baseline` forbids hostPath and privileged pods). Once, after switching both hosts:
+`sandbox-omp setup` (client token, gateway restart, `~/.kube/agent-sandbox.yaml`). Revoke the
+token by deleting `~/.omp/agent-sandbox/client.token` and restarting `omp-auth-gateway`.
+
 Host SSH listens on port 2222 (22 is kept for git SSH through the cluster gateway). `ssh ripper`
 and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 

@@ -37,6 +37,7 @@
     ./k8s/nvidia.nix
     ./k8s/kata.nix
     ./k8s/longhorn.nix
+    ./k8s/agent-sandbox
 
     ./profiles/common.nix
     ./profiles/desktop.nix
