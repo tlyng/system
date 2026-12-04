@@ -15,6 +15,10 @@
 #   4. On each agent, write that line to tokenFile (/var/lib/rancher/k3s/token) with
 #      mode 0600, then `systemctl restart k3s`.
 # A new agent token takes the same steps 2-4; agents with the old one fail to rejoin.
+# Adding or changing the agent token rewrites server/cred/passwd, and at the next
+# server restart k3s refuses to start ("cred/passwd newer than datastore") even
+# when the content matches. Move that file aside and restart; k3s restores it from
+# the datastore. Happened once on 2026-12-04; after the restore it stays in sync.
 {
   config,
   lib,
