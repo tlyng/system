@@ -433,6 +433,8 @@ in
       # Imported by k3s at start and on every switch that changes it
       services.k3s.images = [ image ];
       environment.systemPackages = [ sandboxOmp ];
+      # omp tool `sandbox_task`: the same, callable by omp sessions of this user
+      home-manager.users.${user}.home.file.".omp/agent/tools/sandbox_task.ts".source = ./sandbox-task.ts;
 
       # Broker and gateway run as the user who owns ~/.omp (and its logins)
       systemd.user.services.omp-auth-broker = {

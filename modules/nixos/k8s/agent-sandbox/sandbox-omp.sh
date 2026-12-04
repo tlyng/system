@@ -102,6 +102,7 @@ k create secret generic omp-gateway --from-file=token="$token_file" --dry-run=cl
 
 # shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() {
+  [[ -n ${bg:-} ]] && kill "$bg" 2>/dev/null
   if ((keep)); then
     echo "pod kept: KUBECONFIG=$sandbox_kubeconfig kubectl -n $NAMESPACE exec -it $pod -- bash" >&2
   else
@@ -109,6 +110,16 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+# A killed run (Ctrl-C, or the omp tool being cancelled) still deletes its VM
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# bash runs traps only after a foreground command ends, so the long steps run in
+# the background and are waited for: a signal interrupts `wait` at once
+interruptible() {
+  "$@" &
+  bg=$!
+  wait "$bg"
+}
 
 # activeDeadlineSeconds: the VM dies even if this script doesn't get to clean up
 jq -n --arg pod "$pod" --arg image "$IMAGE" --arg node "$NODE" --argjson deadline "$((keep ? 86400 : 14400))" '{
@@ -133,7 +144,7 @@ jq -n --arg pod "$pod" --arg image "$IMAGE" --arg node "$NODE" --argjson deadlin
   }
 }' | k create -f - >/dev/null
 echo "sandbox-omp: starting VM $pod" >&2
-k wait --for=condition=Ready "pod/$pod" --timeout=180s >/dev/null
+interruptible k wait --for=condition=Ready "pod/$pod" --timeout=180s >/dev/null
 
 # Tracked + untracked-but-not-ignored files that exist (a deleted tracked file is skipped)
 git -C "$root" ls-files -z --cached --others --exclude-standard |
@@ -154,9 +165,13 @@ args=(omp -p --no-session --no-title --offline --max-cost "$max_cost" --max-time
 echo "sandbox-omp: running omp in $pod (output: $out)" >&2
 rc=0
 # The task goes in on stdin, which omp's print mode reads as the prompt
-printf '%s' "$task" |
-  k exec -i "$pod" -- sh -c 'cd /work && exec "$@"' sh "${args[@]}" \
-    >"$out/answer.md" 2>"$out/stderr.log" || rc=$?
+# shellcheck disable=SC2329 # invoked through interruptible
+run_omp() {
+  printf '%s' "$task" |
+    k exec -i "$pod" -- sh -c 'cd /work && exec "$@"' sh "${args[@]}" \
+      >"$out/answer.md" 2>"$out/stderr.log"
+}
+interruptible run_omp || rc=$?
 
 k exec "$pod" -- sh -ec 'cd /work && git add -A && git diff --cached --binary HEAD' >"$out/changes.patch"
 
