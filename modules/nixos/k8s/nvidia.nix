@@ -30,8 +30,10 @@ in
     enable = lib.mkEnableOption "this node's NVIDIA GPU in Kubernetes";
     devicePlugin = lib.mkOption {
       type = lib.types.bool;
-      default = isServer;
-      defaultText = lib.literalExpression "role == server";
+      # Off on a server without a GPU of its own; a CPU-only server that should still
+      # serve the plugin to GPU agents sets this explicitly.
+      default = cfg.enable && isServer;
+      defaultText = lib.literalExpression "config.my.k8s.nvidia.enable && role == server";
       description = "Deploy the NVIDIA device plugin chart (once, from the server).";
     };
   };
