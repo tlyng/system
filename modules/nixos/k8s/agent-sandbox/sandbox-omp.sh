@@ -102,7 +102,8 @@ k create secret generic omp-gateway --from-file=token="$token_file" --dry-run=cl
 
 # shellcheck disable=SC2329 # invoked by the EXIT trap
 cleanup() {
-  [[ -n ${bg:-} ]] && kill "$bg" 2>/dev/null
+  # errexit is on: a step that already finished must not abort the cleanup
+  [[ -n ${bg:-} ]] && kill "$bg" 2>/dev/null || true
   if ((keep)); then
     echo "pod kept: KUBECONFIG=$sandbox_kubeconfig kubectl -n $NAMESPACE exec -it $pod -- bash" >&2
   else
