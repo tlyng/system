@@ -21,10 +21,8 @@ in
           "flakes"
         ];
         auto-optimise-store = true;
-        trusted-users = [
-          "root"
-          "@wheel"
-        ];
+        # trusted-users stays at NixOS's [ "root" ]: trusting wheel would make it
+        # root-equivalent through the daemon (arbitrary substituters, unsigned paths)
       };
       # Make `nix run nixpkgs#foo` and <nixpkgs> use the flake's nixpkgs
       registry.nixpkgs.flake = inputs.nixpkgs;

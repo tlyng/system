@@ -1,17 +1,6 @@
 {
   description = "tlyng's NixOS systems";
 
-  nixConfig = {
-    extra-substituters = [
-      "https://cache.flox.dev"
-      "https://cache.numtide.com"
-    ];
-    extra-trusted-public-keys = [
-      "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
