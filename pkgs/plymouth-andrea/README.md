@@ -1,4 +1,4 @@
-# Andrea: Plymouth boot theme (Dell XPS 15 9510, 16:10)
+# Andrea: Plymouth boot theme (Dell XPS 15 9500, 16:10)
 
 A pink building-block boot splash with a built-in LUKS password prompt.
 
@@ -7,7 +7,7 @@ A pink building-block boot splash with a built-in LUKS password prompt.
 - "andrea" rises in once the heart is complete.
 - When the disk asks for its passphrase, the name fades out and the unlock box fades in, with one dot per typed character.
 
-The design space is 1920×1200. Every image except the background is drawn at 2× and scaled once at start-up, so the theme stays sharp on both the 1920×1200 and the 3456×2160 OLED XPS panels.
+The design space is 1920×1200. Every image except the background is drawn at 2× and scaled once at start-up, so the theme stays sharp on both the 1920×1200 and the 3840×2400 XPS 15 9500 panels.
 
 ## Install
 
@@ -22,8 +22,7 @@ Put this folder in your flake, for example at `pkgs/plymouth-andrea/`. Then add 
     themePackages = [ (pkgs.callPackage ../pkgs/plymouth-andrea { }) ];
   };
 
-  # Show the splash early and keep the LUKS prompt inside Plymouth
-  boot.initrd.systemd.enable = true;
+  # Show the splash early (the initrd is systemd-based, which keeps the LUKS prompt inside Plymouth)
   boot.initrd.kernelModules = [ "i915" ];   # the XPS's internal panel is driven by the Intel GPU
   boot.initrd.verbose = false;
   boot.consoleLogLevel = 3;

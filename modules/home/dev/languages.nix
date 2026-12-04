@@ -38,6 +38,8 @@ in
         gotestsum
         gofumpt
         gotools # goimports, stringer, ...
+        gomodifytags
+        impl
       ];
     })
 
@@ -45,6 +47,8 @@ in
       # rustup manages toolchains; first time: `rustup default stable`
       home.packages = with pkgs; [
         rustup
+        # rustup's rust-analyzer proxy needs a component; this one always works
+        (lib.hiPrio rust-analyzer)
         bacon
         cargo-nextest
         cargo-watch
@@ -79,6 +83,9 @@ in
         meson
         pkg-config
         valgrind
+        neocmakelsp
+        cmake-lint
+        cmake-format
       ];
     })
 
@@ -94,6 +101,10 @@ in
       home.packages = with pkgs; [
         typescript
         typescript-language-server
+        vtsls # LazyVim's TypeScript LSP
+        vscode-langservers-extracted # eslint, json, html, css
+        prettierd
+        prettier
         biome
         pnpm
       ];

@@ -42,33 +42,8 @@ in
         imagemagick # snacks.image: render images in ghostty/kitty
         ghostscript # snacks.image: PDFs
 
-        # Go
-        gopls
-        gofumpt
-        gotools # goimports
-        golangci-lint
-        gomodifytags
-        impl
-        delve
-
-        # Rust (rustup's rust-analyzer proxy needs a component; this one always works)
-        (lib.hiPrio rust-analyzer)
-
-        # Python
-        basedpyright
-        ruff
-
-        # TypeScript / JavaScript / web
-        vtsls
-        vscode-langservers-extracted # eslint, json, html, css
-        prettierd
-        prettier
-
-        # C / C++
-        clang-tools # clangd, clang-format
-        neocmakelsp
-        cmake-lint
-        cmake-format
+        # Language toolchains and their LSPs/formatters live in languages.nix,
+        # so my.languages.<x>.enable = false removes them; only format LSPs here.
 
         # Kubernetes, containers, config files
         yaml-language-server
@@ -83,18 +58,12 @@ in
         markdownlint-cli2
         markdown-toc
 
-        # Nix, Lua, shell, Zig, Odin, CUE, KCL
+        # Nix, shell
         nil
         nixfmt
-        lua-language-server
-        stylua
         bash-language-server
         shellcheck
         shfmt
-        zls
-        ols
-        cue
-        kcl-language-server
       ];
     }
     # LazyVim themes itself (tokyonight in nvim/lua/plugins/colorscheme.lua).

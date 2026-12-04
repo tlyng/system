@@ -2,17 +2,26 @@
   config,
   lib,
   pkgs,
+  osConfig,
   ...
 }:
 let
   cfg = config.my.shell;
 in
 {
-  options.my.shell.enable = lib.mkEnableOption "zsh with starship, fzf, zoxide, atuin and direnv";
+  options.my.shell = {
+    enable = lib.mkEnableOption "zsh with starship, fzf, zoxide, atuin and direnv";
+    # Off for Andrea on xps: she has no checkout of this repo (my.repoPath is
+    # under my.user.name's home) and no use for git/kubectl helpers.
+    dev.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = config.my.git.enable;
+      defaultText = lib.literalExpression "config.my.git.enable";
+      description = "git/go/kubectl shell plugins and aliases, and rebuild/update from my.repoPath.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
-    home.file.".zsh/fzf-git.sh".source = ./fzf-git.sh;
-
     programs.zsh = {
       enable = true;
       enableCompletion = true;
@@ -34,19 +43,21 @@ in
         la = "eza -la --git --group-directories-first";
         lt = "eza --tree --level=2";
         cd = "z";
+      }
+      // lib.optionalAttrs cfg.dev.enable {
         # difftastic for show/log too (git only uses diff.external for `git diff`)
         gsh = "git show --ext-diff";
         glgp = "git log --stat --patch --ext-diff";
         gdl = "git log --patch --ext-diff";
         k = "kubecolor";
         kubectl = "kubecolor";
-        rebuild = "nh os switch ~/src/github.com/tlyng/system";
-        update = "nh os switch --update ~/src/github.com/tlyng/system";
+        rebuild = "nh os switch ${osConfig.my.repoPath}";
+        update = "nh os switch --update ${osConfig.my.repoPath}";
       };
 
       # Only for its plugins (gst, gd, glog, ...); starship draws the prompt
       oh-my-zsh = {
-        enable = true;
+        enable = cfg.dev.enable;
         theme = "";
         plugins = [
           "git"
@@ -57,10 +68,6 @@ in
 
       initContent = ''
         bindkey -e
-
-        # kubecolor's bundled _kubecolor registers itself for `kubectl`, not
-        # `kubecolor`, so `k`/`kubectl` (aliased to kubecolor) got no completion
-        compdef kubecolor=kubectl
 
         # -- fzf: use fd, preview with bat/eza --
         show_file_or_dir_preview="if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi"
@@ -88,7 +95,13 @@ in
           esac
         }
 
-        source ~/.zsh/fzf-git.sh
+        source ${pkgs.fzf-git-sh}/share/fzf-git-sh/fzf-git.sh
+      ''
+      + lib.optionalString cfg.dev.enable ''
+
+        # kubecolor's bundled _kubecolor registers itself for `kubectl`, not
+        # `kubecolor`, so `k`/`kubectl` (aliased to kubecolor) got no completion
+        compdef kubecolor=kubectl
       '';
     };
 

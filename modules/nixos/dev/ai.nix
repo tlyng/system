@@ -4,6 +4,7 @@
 # cache.numtide.com. nixpkgs stable trails these by a release or two.
 {
   config,
+  options,
   lib,
   pkgs,
   inputs,
@@ -102,7 +103,8 @@ in
       services.open-webui = {
         enable = true;
         port = 8090;
-        environment = {
+        # Setting this replaces the module default, which holds the telemetry opt-outs
+        environment = options.services.open-webui.environment.default // {
           OLLAMA_API_BASE_URL = "http://127.0.0.1:11434";
           WEBUI_AUTH = "False";
         };
