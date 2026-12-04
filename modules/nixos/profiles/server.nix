@@ -10,7 +10,6 @@ in
 
     # Console output instead of a splash screen; nobody's watching
     boot.plymouth.enable = lib.mkForce false;
-    boot.kernelParams = lib.mkForce [ ];
 
     # Never suspend
     systemd.sleep.settings.Sleep = {

@@ -22,9 +22,7 @@ in
     # Pretty, quiet boot
     boot.plymouth.enable = true;
     boot.consoleLogLevel = 3;
-    boot.kernelParams = [
-      "quiet"
-      "splash"
-    ];
+    # The Plymouth module adds "splash" itself; without it (servers) keep the console verbose
+    boot.kernelParams = lib.mkIf config.boot.plymouth.enable [ "quiet" ];
   };
 }

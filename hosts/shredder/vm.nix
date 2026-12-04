@@ -14,6 +14,17 @@
     my.hardware.nvidia.enable = lib.mkForce false;
     hardware.graphics.enable = true;
 
+    # A desktop test VM: it must not join ripper's cluster or offload builds to ripper
+    my.k8s = {
+      k3s.enable = lib.mkForce false;
+      nvidia.enable = lib.mkForce false;
+      kata.enable = lib.mkForce false;
+      cilium.enable = lib.mkForce false;
+      longhorn.enable = lib.mkForce false;
+      agentSandbox.enable = lib.mkForce false;
+    };
+    my.buildClient.enable = lib.mkForce false;
+
     # Hyprland reads this to use a software cursor and the VM's resolution
     environment.sessionVariables.MY_VM = "1";
     my.isVM = true;
