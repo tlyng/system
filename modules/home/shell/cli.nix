@@ -12,9 +12,10 @@ in
 
   config = lib.mkIf cfg.enable {
     programs.bat.enable = true;
+    # Only --icons applies to every eza call; --git and --group-directories-first
+    # are per alias (shell/zsh.nix)
     programs.eza = {
       enable = true;
-      git = true;
       icons = "auto";
     };
     programs.fd.enable = true;

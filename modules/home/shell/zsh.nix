@@ -28,12 +28,12 @@ in
 
       shellAliases = {
         cat = "bat";
-        ls = "eza --icons --group-directories-first";
-        ll = "eza -l --icons --git --group-directories-first";
-        la = "eza -la --icons --git --group-directories-first";
-        lt = "eza --tree --level=2 --icons";
+        # programs.eza (shell/cli.nix) aliases `eza` to `eza --icons auto`; these expand through it
+        ls = "eza --group-directories-first";
+        ll = "eza -l --git --group-directories-first";
+        la = "eza -la --git --group-directories-first";
+        lt = "eza --tree --level=2";
         cd = "z";
-        lg = "lazygit";
         # difftastic for show/log too (git only uses diff.external for `git diff`)
         gsh = "git show --ext-diff";
         glgp = "git log --stat --patch --ext-diff";
@@ -82,7 +82,7 @@ in
 
           case "$command" in
             cd)           fzf --preview 'eza --tree --color=always {} | head -200' "$@" ;;
-            export|unset) fzf --preview "eval 'echo ''${}'"         "$@" ;;
+            export|unset) fzf --preview "eval 'echo \$'{}"         "$@" ;;
             ssh)          fzf --preview 'dig {}'                   "$@" ;;
             *)            fzf --preview "$show_file_or_dir_preview" "$@" ;;
           esac
