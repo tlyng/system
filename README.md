@@ -129,7 +129,7 @@ current git worktree (tracked and untracked files, no ignored ones, no history) 
 `~/.local/state/agent-sandbox/<pod>/` and are never applied for you. No credentials enter the VM:
 a user service runs omp's auth broker on your `~/.omp` logins plus an auth gateway on
 10.0.1.7:4000, and the VM gets a client token limited to `my.k8s.agentSandbox.models`. The pods
-can reach only the gateway, DNS, GitHub and cache.nixos.org (for `nix eval`), and the script uses
+can reach only the gateway, DNS, cache.nixos.org and the hosts in `flake.lock` (for `nix eval`), and the script uses
 a service account that can only manage pods in `agent-sandbox`, and only as Kata VMs (an admission
 policy rejects anything else; Pod Security `baseline` forbids hostPath and privileged pods). Once, after switching both hosts:
 `sandbox-omp setup` (client token, gateway restart, `~/.kube/agent-sandbox.yaml`). Revoke the

@@ -7,10 +7,10 @@
 # omp sends every model request to the gateway with a client token that is limited to
 # `models` and can be revoked by deleting it.
 #
-# The pods may only reach the gateway (and, with `nixEgress`, the hosts Nix needs to
-# fetch flake inputs). The `driver` service account can only manage pods and the one
-# token secret in the agent-sandbox namespace; sandbox-omp uses it, never the admin
-# kubeconfig.
+# The pods may only reach the gateway (and, with `nixEgress`, cache.nixos.org and the
+# hosts this flake's inputs come from). The `driver` service account can only manage
+# pods and the one token secret in the agent-sandbox namespace; sandbox-omp uses it,
+# never the admin kubeconfig.
 #
 # One-time setup on `node`, after switching both hosts: `sandbox-omp setup`
 # (creates the client token, restarts the gateway, writes ~/.kube/agent-sandbox.yaml).
@@ -39,6 +39,51 @@ let
       apiKey = "OMP_GATEWAY_TOKEN"; # names the env var the pod gets from the secret
     });
   };
+
+  # Providers with public model lists that omp probes even without a login (seen
+  # through a logging proxy); in the VM they're dropped by the network policy, so
+  # don't ask. Its shared catalog refresh (catalog.stencil.so) has no switch and stays
+  # blocked: omp falls back to its bundled catalog.
+  ompConfig = (pkgs.formats.yaml { }).generate "config.yml" {
+    disabledProviders = [
+      "alibaba-coding-plan"
+      "alibaba-token-plan"
+      "charm-hyper"
+      "commandcode"
+      "kilo"
+      "venice"
+      "zenmux"
+      # local servers that don't exist in the VM
+      "ollama"
+      "lm-studio"
+      "llama.cpp"
+    ];
+  };
+
+  # Where Nix fetches this flake's inputs from, read from flake.lock so the
+  # allow-list follows `nix flake update`
+  flakeInputHosts =
+    let
+      lock = builtins.fromJSON (builtins.readFile ../../../../flake.lock);
+      hostsOf =
+        l:
+        if l.type == "github" then
+          [
+            (l.host or "github.com")
+            "api.github.com"
+            "codeload.github.com"
+          ]
+        else if l.type == "gitlab" then
+          [ (l.host or "gitlab.com") ]
+        else
+          let
+            m = builtins.match "[a-z+]+://([^/:]+).*" (l.url or "");
+          in
+          if m == null then [ ] else m;
+    in
+    lib.unique (
+      lib.concatMap (n: lib.optionals (n ? locked) (hostsOf n.locked)) (lib.attrValues lock.nodes)
+    );
 
   nixConf = pkgs.writeText "nix.conf" ''
     experimental-features = nix-command flakes
@@ -77,6 +122,7 @@ let
       mkdir -p tmp work root/.omp/agent etc/nix
       chmod 1777 tmp
       cp ${modelsYml} root/.omp/agent/models.yml
+      cp ${ompConfig} root/.omp/agent/config.yml
       cp ${nixConf} etc/nix/nix.conf
     '';
     config = {
@@ -162,8 +208,9 @@ in
       type = lib.types.bool;
       default = true;
       description = ''
-        Let the pods reach GitHub and cache.nixos.org over HTTPS, so Nix in the VM can
-        fetch flake inputs (`nix eval`, `nix flake check`). Off: the gateway is the
+        Let the pods reach the hosts this flake's inputs come from (read from
+        flake.lock) and cache.nixos.org over HTTPS, so Nix in the VM can fetch them
+        (`nix eval`, `nix flake check`). Off: the gateway is the
         only destination.
       '';
     };
@@ -357,12 +404,7 @@ in
                 ];
               }
               {
-                toFQDNs = map (matchName: { inherit matchName; }) [
-                  "github.com"
-                  "api.github.com"
-                  "codeload.github.com"
-                  "cache.nixos.org"
-                ];
+                toFQDNs = map (matchName: { inherit matchName; }) (flakeInputHosts ++ [ "cache.nixos.org" ]);
                 toPorts = [
                   {
                     ports = [
