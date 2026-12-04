@@ -49,8 +49,20 @@ in
       ]
       ++ lib.optionals cfg.appDev [
         godot # game engine/editor (GDScript); godot-mono for C#
-        godot-export-templates-bin # export games without downloading templates in the editor
         flutter # Flutter + Dart; Linux desktop and web targets (Android needs an SDK)
       ];
+
+    # Godot finds export templates only in ~/.local/share/godot/export_templates/<version>,
+    # never in the system profile, so link them there for every user. `recursive` keeps the
+    # directories writable for templates the editor downloads itself; the passthru ties the
+    # template version to the editor's.
+    home-manager.sharedModules = lib.optionals cfg.appDev [
+      {
+        xdg.dataFile."godot/export_templates" = {
+          source = "${pkgs.godot.export-templates-bin}/share/godot/export_templates";
+          recursive = true;
+        };
+      }
+    ];
   };
 }
