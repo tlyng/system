@@ -18,7 +18,7 @@ let
     in
     m.mode != "preferred"
     && lib.length res == 2
-    && lib.toInt (lib.elemAt res 0) * 10 >= lib.toInt (lib.elemAt res 1) * 23;
+    && lib.toInt (lib.elemAt res 0) * 9 > lib.toInt (lib.elemAt res 1) * 21;
 
   # Generated from host config; the hand-written .lua files `require("vars")`
   vars = ''
@@ -27,8 +27,7 @@ let
         terminal = "ghostty";
         browser = "google-chrome-stable"; # default browser (desktop apps)
         fileManager = "nautilus";
-        launcher = "walker";
-        shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia | classic (binds.lua)
+        shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia (binds.lua)
         ultrawide = lib.any isUltrawide osConfig.my.monitors; # layouts.lua, settings.lua
         lightEffects = osConfig.my.desktop.hyprland.lightEffects; # settings.lua
         kbLayout = osConfig.my.locale.kbLayout;
@@ -92,8 +91,6 @@ in
 
     home.packages = with pkgs; [
       hyprpicker
-      hyprsunset
-      hyprpolkitagent
       grim
       slurp
       satty

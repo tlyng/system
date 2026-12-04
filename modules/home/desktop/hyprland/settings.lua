@@ -25,7 +25,7 @@ hl.config({
             size = 8,
             passes = 3,
             vibrancy = 0.17,
-            -- frosted waybar/launcher/notifications over the wallpaper
+            -- frosted shell popups over the wallpaper
             popups = true,
         },
         -- Dim unfocused windows a touch; nice on a huge OLED
@@ -45,7 +45,7 @@ hl.config({
         smart_resizing = true,
     },
 
-    -- Niri-style scrolling, the second layout preset (SUPER ALT 5)
+    -- Niri-style scrolling: layout preset SUPER ALT 5 on an ultrawide, SUPER ALT 2 elsewhere
     scrolling = {
         column_width = 0.333,
         fullscreen_on_one_column = false,

@@ -11,7 +11,7 @@ hosts/shredder/            default.nix (what's on), hardware.nix, disko.nix, vm.
 modules/nixos/             system modules (options under `my.*`)
   core/                    boot, nix, locale, fonts, networking, user, home-manager
   hardware/                nvidia, audio, bluetooth
-  desktop/                 hyprland, greetd, theme (stylix), apps
+  desktop/                 hyprland, sddm, theme (stylix), apps
   dev/                     tools, flox, podman/libvirt
   profiles/                common, desktop, development, media (bundles of the above)
 modules/home/              home-manager modules (options under `my.*`)
@@ -19,7 +19,7 @@ modules/home/              home-manager modules (options under `my.*`)
   terminal/                ghostty, kitty
   dev/                     git + difftastic, lazygit, gh, neovim
   desktop/hyprland/        Hyprland 0.57 Lua config (*.lua) + module
-  desktop/                 caelestia or noctalia shell, or waybar, walker, mako/swayosd, hyprlock/hypridle, awww, ...
+  desktop/                 caelestia or noctalia shell, night light, polkit agent, ...
 home/torkel.nix            my user: which home modules are on
 assets/                    wallpaper (stylix derives the palette from the scheme, not the image)
 ```
@@ -154,28 +154,25 @@ and `ssh shredder` pick the port from `/etc/ssh/ssh_config`.
 The desktop shell is chosen per host with `my.desktop.hyprland.shell`: `caelestia`
 (default; [Caelestia](https://github.com/caelestia-dots/shell) does bar, launcher,
 notifications, OSD, lock, idle and wallpaper), `noctalia` ([Noctalia](https://noctalia.dev),
-the same jobs; shredder) or `classic` (waybar, walker, mako/swayosd, hyprlock/hypridle,
-awww). Keys that differ:
+the same jobs; shredder). Keys that differ:
 
-| Keys | caelestia | noctalia | classic |
-|---|---|---|---|
-| `mod Space` / `mod P` | launcher (`>` for actions: `>wallpaper`, `>scheme`, ...) | launcher (`/` for providers: `/emo`, `/calc`, ...) | walker |
-| `mod V` / `mod .` | clipboard history / emoji (fuzzel) | clipboard history / emoji | walker clipboard / symbols |
-| `mod Escape` | lock | lock | lock |
-| `mod shift Escape` | power menu | power menu | – |
-| `mod N` / `mod shift N` | sidebar (notifications) / clear notifications | control center / clear notifications | dismiss / dismiss all |
-| `mod ctrl N` | – | do not disturb | do not disturb |
-| `mod A` | dashboard | wallpaper picker | – |
-| `mod alt ,` | – | settings | – |
-| `mod O` | – | overview of all workspaces (plugin) | – |
-| `mod ctrl alt R` | restart the shell | restart the shell | – |
+| Keys | caelestia | noctalia |
+|---|---|---|
+| `mod Space` / `mod P` | launcher (`>` for actions: `>wallpaper`, `>scheme`, ...) | launcher (`/` for providers: `/emo`, `/calc`, ...) |
+| `mod V` / `mod .` | clipboard history / emoji (fuzzel) | clipboard history / emoji |
+| `mod Escape` | lock | lock |
+| `mod shift Escape` | power menu | power menu |
+| `mod N` / `mod shift N` | sidebar (notifications) / clear notifications | control center / clear notifications |
+| `mod ctrl N` | – | do not disturb |
+| `mod A` | dashboard | wallpaper picker |
+| `mod alt ,` | – | settings |
+| `mod O` | – | overview of all workspaces (plugin) |
+| `mod ctrl alt R` | restart the shell | restart the shell |
 
 
 | Keys | Action |
 |---|---|
 | `mod Return` / `mod T` | ghostty |
-| `mod Space` / `mod P` | walker (`/` providers, `.` files, `:` emoji, `=` calc, `$` clipboard) |
-| `mod V` | clipboard history |
 | `mod B`, `mod W` / `mod shift W` | Chrome (default browser) / firefox |
 | `mod E` / `mod shift E` | nautilus / yazi |
 | `mod Q` | close window |
@@ -188,8 +185,6 @@ awww). Keys that differ:
 | `mod 1..0` / `mod shift 1..0` / `mod ctrl shift 1..0` | go to workspace / move window / move window without following |
 | `mod S` / `mod alt S` | scratchpad / send window to scratchpad |
 | `Print` / `shift Print` / `mod Print` | region → satty / full screen → satty / region → clipboard |
-| `mod Escape` | lock |
-| `mod N` / `mod ctrl N` | dismiss notification / toggle do-not-disturb |
 | `mod alt N` | night light on/off (hyprsunset; warm from 21:00, neutral from 07:00) |
 | `mod shift C` | color picker |
 | `mod shift R` / `mod shift Q` | reload Hyprland / exit Hyprland |
@@ -249,8 +244,8 @@ The agent CLIs come from [numtide/llm-agents.nix](https://github.com/numtide/llm
 
 ## Theme
 
-Stylix applies `tokyo-night-dark` to GTK, Qt, terminals, waybar, hyprland, hyprlock, btop, bat
-and the rest. Change `my.desktop.theme.scheme` to any name in
+Stylix applies `tokyo-night-dark` to GTK, Qt, terminals, hyprland, btop, bat and the rest;
+the shells take their colours from the wallpaper. Change `my.desktop.theme.scheme` to any name in
 `pkgs.base16-schemes` (`ls $(nix build --print-out-paths nixpkgs#base16-schemes)/share/themes`).
 Neovim themes itself (`modules/home/dev/nvim/lua/plugins/colorscheme.lua`); the active window
 border is a gradient of the scheme's base0D -> base0E.

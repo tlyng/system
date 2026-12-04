@@ -49,10 +49,6 @@ hl.window_rule({
     move = "monitor_w-990 monitor_h-570",
 })
 
--- Blur the launcher and notifications
-hl.layer_rule({ name = "blur-walker", match = { namespace = "^walker$" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ name = "blur-waybar", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ name = "blur-notifications", match = { namespace = "^notifications$" }, blur = true, ignore_alpha = 0.3 })
 -- Caelestia: fade its panels, no animation on helper layers, blur fuzzel (clipboard/emoji)
 hl.layer_rule({ name = "caelestia-panels", match = { namespace = "caelestia-(drawers|background)" }, animation = "fade" })
 hl.layer_rule({ name = "caelestia-helpers", match = { namespace = "caelestia-(border-exclusion|area-picker)" }, no_anim = true })

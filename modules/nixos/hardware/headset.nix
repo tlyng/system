@@ -3,7 +3,7 @@
 # - Linux Arctis Manager (SteelSeries Arctis): ChatMix (Game/Chat sinks driven by
 #   the base-station dial), headset settings, status over D-Bus, tray app.
 #   Its daemon takes over the headset's control interface, so headsetcontrol
-#   can't talk to an Arctis while it runs; waybar reads the daemon instead.
+#   can't talk to an Arctis while it runs.
 {
   config,
   lib,
@@ -16,7 +16,7 @@ let
 in
 {
   options.my.hardware.headset = {
-    enable = lib.mkEnableOption "headsetcontrol (battery in waybar, sidetone, EQ)";
+    enable = lib.mkEnableOption "headsetcontrol (battery, sidetone, EQ)";
     arctis.enable = lib.mkEnableOption "Linux Arctis Manager (ChatMix dial, settings, tray)";
   };
 

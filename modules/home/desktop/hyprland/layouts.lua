@@ -39,7 +39,6 @@ else
 end
 
 local current = {} -- workspace id -> preset index
-local rules = {} -- workspace id -> workspace rule handle
 
 local function notify(text)
     hl.exec_cmd("notify-send -a hyprland -t 1200 -h string:x-canonical-private-synchronous:layout 'Layout' '" .. text .. "'")
@@ -50,10 +49,9 @@ local function set_workspace_layout(ws, layout)
         return
     end
 
-    if rules[ws.id] then
-        rules[ws.id]:set_enabled(false)
-    end
-    rules[ws.id] = hl.workspace_rule({ workspace = tostring(ws.id), layout = layout })
+    -- No `name` on workspace rules: Hyprland merges a rule into the enabled one with
+    -- the same workspace string, so this updates the workspace's rule in place
+    hl.workspace_rule({ workspace = tostring(ws.id), layout = layout })
 
     -- Re-setting general.layout makes Hyprland re-match workspace layouts
     hl.config({ general = { layout = "master" } })

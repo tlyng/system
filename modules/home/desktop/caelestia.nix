@@ -1,5 +1,5 @@
-# Caelestia (https://github.com/caelestia-dots/shell): a Quickshell desktop shell that
-# replaces waybar, walker, mako/swayosd, hyprlock/hypridle and awww in one program.
+# Caelestia (https://github.com/caelestia-dots/shell): a Quickshell desktop shell, bar,
+# launcher, notifications, OSD, lock screen, idle and wallpaper in one program.
 # Chosen per host with my.desktop.hyprland.shell; the Hyprland binds follow it
 # (vars.shell, see hyprland/binds.lua).
 #
@@ -25,7 +25,9 @@ in
 {
   imports = [ inputs.caelestia-shell.homeManagerModules.default ];
 
-  options.my.caelestia.enable = lib.mkEnableOption "Caelestia desktop shell";
+  options.my.caelestia.enable = lib.mkEnableOption "Caelestia desktop shell" // {
+    default = osConfig.my.desktop.hyprland.enable && osConfig.my.desktop.hyprland.shell == "caelestia";
+  };
 
   config = lib.mkIf cfg.enable {
     programs.caelestia = {
@@ -40,8 +42,8 @@ in
             playback = [ "mpv" ];
             explorer = [ "nautilus" ];
           };
-          # Same as the classic shell's hypridle: lock after 10 min, panel off a
-          # minute later (OLED burn-in), lock before sleep
+          # Same as Noctalia: lock after 10 min, panel off a minute later (OLED
+          # burn-in), lock before sleep
           idle = {
             lockBeforeSleep = true;
             inhibitWhenAudio = true;

@@ -14,7 +14,6 @@
   config,
   lib,
   pkgs,
-  options,
   osConfig,
   ...
 }:
@@ -24,7 +23,9 @@ let
   wallpaperName = "tokyo-night.png";
 
   # Community plugins (https://noctalia.dev/plugins): Noctalia fetches them from its
-  # community git source when enabled and keeps them updated (plugins.auto_update).
+  # community git source when enabled. Background updates are off (plugins.auto_update
+  # below): third-party code shouldn't change under us unpinned; update on purpose with
+  # `noctalia msg plugins update community`.
   # The bar widgets are placed below; plugin settings live in Settings -> Plugins.
   overview = "omerfuyar/overview";
   claudeSessions = "lfdominguez/claude-sessions";
@@ -41,12 +42,15 @@ let
   ];
 in
 {
-  options.my.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell";
+  options.my.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell" // {
+    default = osConfig.my.desktop.hyprland.enable && osConfig.my.desktop.hyprland.shell == "noctalia";
+  };
 
-  # Stylix's home-manager options only exist where Stylix is on (not on servers)
+  # Stylix's home-manager options only exist where Stylix is on (not on servers);
+  # optionalAttrs, not mkIf: mkIf still needs the option to exist
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
-      (lib.optionalAttrs (options ? stylix) {
+      (lib.optionalAttrs osConfig.stylix.enable {
         stylix.targets.noctalia = {
           colors.enable = false;
           polarity.enable = false;
@@ -66,11 +70,14 @@ in
               # Searched recursively: includes the cloned collection from desktopExtras
               directory = wallpaperDir;
             };
-            plugins.enabled = [
-              overview
-              claudeSessions
-              spotifyMedia
-            ];
+            plugins = {
+              enabled = [
+                overview
+                claudeSessions
+                spotifyMedia
+              ];
+              auto_update = "none";
+            };
             # Noctalia's default bar with the plugin widgets; spotify-media replaces the
             # media widget
             bar.default = {
@@ -96,7 +103,7 @@ in
                 "session"
               ];
             };
-            # Same as the other shells: lock after 10 min, panel off a minute later
+            # Same as Caelestia: lock after 10 min, panel off a minute later
             # (OLED burn-in). Locking before suspend is on by default.
             idle.behavior = {
               lock = {

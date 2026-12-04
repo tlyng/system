@@ -3,9 +3,6 @@
 { osConfig, ... }:
 let
   desktop = osConfig.my.desktop.hyprland.enable;
-  classic = desktop && osConfig.my.desktop.hyprland.shell == "classic";
-  caelestia = desktop && osConfig.my.desktop.hyprland.shell == "caelestia";
-  noctalia = desktop && osConfig.my.desktop.hyprland.shell == "noctalia";
 in
 {
   my = {
@@ -14,12 +11,6 @@ in
 
     terminal.enable = desktop;
     hyprland.enable = desktop;
-    waybar.enable = classic;
-    walker.enable = classic;
-    notifications.enable = classic;
-    lock.enable = classic;
-    caelestia.enable = caelestia;
-    noctalia.enable = noctalia;
     desktopExtras.enable = desktop;
   };
 

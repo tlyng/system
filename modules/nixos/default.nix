@@ -18,7 +18,6 @@
     ./hardware/headset.nix
 
     ./desktop/hyprland.nix
-    ./desktop/greetd.nix
     ./desktop/sddm.nix
     ./desktop/theme.nix
     ./desktop/apps.nix

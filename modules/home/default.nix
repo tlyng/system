@@ -1,4 +1,5 @@
-# Shared home-manager modules. Each one is switched on from home/<user>.nix.
+# Shared home-manager modules. Each one is switched on from home/<user>.nix (the
+# desktop shell follows my.desktop.hyprland.shell on its own).
 {
   imports = [
     ./shell/zsh.nix
@@ -8,10 +9,6 @@
     ./dev/editors.nix
     ./dev/languages.nix
     ./desktop/hyprland
-    ./desktop/waybar.nix
-    ./desktop/walker.nix
-    ./desktop/notifications.nix
-    ./desktop/lock.nix
     ./desktop/caelestia.nix
     ./desktop/noctalia.nix
     ./desktop/extras.nix

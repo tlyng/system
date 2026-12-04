@@ -7,7 +7,6 @@
 }:
 let
   cfg = config.my.desktopExtras;
-  classicShell = osConfig.my.desktop.hyprland.shell == "classic";
   nightTemperature = 4000;
 
   # SUPER ALT N. hyprsunset keeps reporting the stored temperature after
@@ -28,9 +27,9 @@ in
 {
   options.my.desktopExtras = {
     enable = lib.mkEnableOption "wallpaper, night light, polkit agent, GTK/QT bits";
-    # Git repos of wallpapers, cloned (shallow) into ~/Pictures/Wallpapers/<name> at
-    # login and fast-forwarded on later logins. Cloned, not in the Nix store: they
-    # are large (mylinuxforwork/wallpaper is ~1 GB) and per user.
+    # Git repos of wallpapers for the shells' pickers, cloned (shallow) into
+    # ~/Pictures/Wallpapers/<name> at login and updated on later logins. Cloned, not in
+    # the Nix store: they are large (mylinuxforwork/wallpaper is ~1 GB) and per user.
     wallpaperRepos = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       default = {
@@ -41,29 +40,13 @@ in
 
   config = lib.mkIf cfg.enable (
     {
-      # Wallpaper via awww with the classic shell; Caelestia draws its own
-      services.awww.enable = classicShell;
-      systemd.user.services.wallpaper = lib.mkIf classicShell {
-        Unit = {
-          Description = "Set wallpaper with awww";
-          After = [ "awww.service" ];
-          Requires = [ "awww.service" ];
-          PartOf = [ config.wayland.systemd.target ];
-        };
-        Service = {
-          Type = "oneshot";
-          # Stay "active" so home-manager restarts it when the image (ExecStart) changes
-          RemainAfterExit = true;
-          ExecStartPre = "${pkgs.coreutils}/bin/sleep 1";
-          ExecStart = "${lib.getExe' pkgs.awww "awww"} img --transition-type grow --transition-pos center ${osConfig.stylix.image}";
-        };
-        # Start whenever awww starts; WantedBy the session target would order us
-        # before it, while awww is ordered after it -> cycle
-        Install.WantedBy = [ "awww.service" ];
-      };
-
       systemd.user.services.wallpaper-repos = lib.mkIf (cfg.wallpaperRepos != { }) {
-        Unit.Description = "Clone/update wallpaper collections in ~/Pictures/Wallpapers";
+        Unit = {
+          Description = "Clone/update wallpaper collections in ~/Pictures/Wallpapers";
+          # Give up after ~10 tries (offline machine); the next login tries again
+          StartLimitIntervalSec = 1800;
+          StartLimitBurst = 10;
+        };
         Service = {
           Type = "oneshot";
           ExecStart = lib.getExe (
@@ -76,7 +59,10 @@ in
                 ${lib.concatMapStrings (name: ''
                   dir="$base/${name}"
                   if [ -d "$dir/.git" ]; then
-                    git -C "$dir" pull --ff-only --depth 1 -q
+                    # Fetch + reset, not pull: a shallow clone can't fast-forward once
+                    # upstream moves past its single commit
+                    git -C "$dir" fetch --depth 1 -q origin
+                    git -C "$dir" reset -q --hard FETCH_HEAD
                   else
                     rm -rf "$dir.tmp" # leftover from an interrupted clone
                     git clone --depth 1 -q ${lib.escapeShellArg cfg.wallpaperRepos.${name}} "$dir.tmp"
@@ -171,7 +157,7 @@ in
       gtk.enable = true;
       qt.enable = true;
     }
-    # awww draws the wallpaper; stop stylix from also starting hyprpaper.
+    # The shell draws the wallpaper; stop stylix from also starting hyprpaper.
     # stylix's home-manager options only exist on hosts where stylix is enabled.
     // lib.optionalAttrs osConfig.stylix.enable {
       stylix.targets.hyprland.hyprpaper.enable = false;

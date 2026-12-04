@@ -11,16 +11,14 @@ in
   options.my.desktop.hyprland.enable =
     lib.mkEnableOption "Hyprland (system side; user config lives in modules/home)";
 
-  # Which desktop shell runs on top of Hyprland (read by home/<user>.nix):
+  # Which desktop shell runs on top of Hyprland (read by the home modules):
   #   caelestia: Caelestia (Quickshell) does bar, launcher, notifications, OSD,
   #              lock screen, idle and wallpaper
   #   noctalia:  Noctalia, the same set of jobs
-  #   classic:   waybar + walker + mako/swayosd + hyprlock/hypridle + awww
   options.my.desktop.hyprland.shell = lib.mkOption {
     type = lib.types.enum [
       "caelestia"
       "noctalia"
-      "classic"
     ];
     default = "caelestia";
   };
@@ -75,7 +73,6 @@ in
 
     environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-    security.pam.services.hyprlock = { };
     security.polkit.enable = true;
 
     services.upower.enable = true;
