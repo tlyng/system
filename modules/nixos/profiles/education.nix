@@ -2,7 +2,12 @@
 # Chrome on Google Classroom, and LibreOffice with Norwegian/English spell checking
 # for .docx/.pptx from teachers and offline work. Sign in to Chrome with the school
 # account (bookmarks, school extensions, Docs Offline).
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.profiles.education;
 
@@ -18,8 +23,16 @@ let
     comment = "Google Classroom i Chrome";
     exec = "${lib.getExe pkgs.google-chrome} --new-window https://classroom.google.com";
     icon = classroomIcon;
-    categories = [ "Education" "Network" ];
-    keywords = [ "classroom" "google" "skole" "school" ];
+    categories = [
+      "Education"
+      "Network"
+    ];
+    keywords = [
+      "classroom"
+      "google"
+      "skole"
+      "school"
+    ];
   };
 in
 {

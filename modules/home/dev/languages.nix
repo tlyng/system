@@ -1,7 +1,12 @@
 # Language profiles: toolchain + language server + formatter + debugger.
 # Projects can still pin exact versions with flox or a devshell; these are the
 # everyday defaults available in every shell.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.languages;
 in

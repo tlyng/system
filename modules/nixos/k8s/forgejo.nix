@@ -64,7 +64,9 @@ in
         httpRoute = {
           enabled = true;
           # Only the HTTPS listener; port 80 keeps redirecting
-          parentRefs = [ (gatewayRef // { sectionName = "https-" + builtins.replaceStrings [ "." ] [ "-" ] cfg.host; }) ];
+          parentRefs = [
+            (gatewayRef // { sectionName = "https-" + builtins.replaceStrings [ "." ] [ "-" ] cfg.host; })
+          ];
           hostnames = [ cfg.host ];
           # No route timeout: Envoy's default 15s would cut long clones/pushes over HTTPS
           matches.timeouts.request = "0s";

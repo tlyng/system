@@ -1,11 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.dev.tools;
 in
 {
   options.my.dev.tools = {
     enable = lib.mkEnableOption "development tooling";
-    kubernetes = lib.mkEnableOption "kubernetes tooling" // { default = true; };
+    kubernetes = lib.mkEnableOption "kubernetes tooling" // {
+      default = true;
+    };
     # GUI and app SDKs: only where there's a screen (on with the desktop profile)
     appDev = lib.mkEnableOption "Godot and Flutter" // {
       default = config.my.profiles.desktop.enable;

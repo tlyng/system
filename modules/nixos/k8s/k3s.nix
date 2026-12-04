@@ -7,7 +7,10 @@ in
   options.my.k8s.k3s = {
     enable = lib.mkEnableOption "k3s";
     role = lib.mkOption {
-      type = lib.types.enum [ "server" "agent" ];
+      type = lib.types.enum [
+        "server"
+        "agent"
+      ];
       default = "server";
     };
     serverAddr = lib.mkOption {
@@ -55,7 +58,10 @@ in
     networking.firewall = {
       allowedTCPPorts = [ 10250 ] ++ lib.optional (cfg.role == "server") 6443;
       allowedUDPPorts = [ 8472 ]; # vxlan between nodes (flannel or Cilium)
-      trustedInterfaces = lib.mkIf (!config.my.k8s.cilium.enable) [ "cni0" "flannel.1" ];
+      trustedInterfaces = lib.mkIf (!config.my.k8s.cilium.enable) [
+        "cni0"
+        "flannel.1"
+      ];
     };
   };
 }

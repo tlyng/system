@@ -18,6 +18,7 @@
         ../modules/nixos
         ../hosts/${hostname}
         { networking.hostName = hostname; }
-      ] ++ extraModules;
+      ]
+      ++ extraModules;
     };
 }

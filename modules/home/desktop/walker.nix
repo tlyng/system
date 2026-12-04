@@ -16,15 +16,38 @@ in
         close_when_open = true;
         force_keyboard_focus = true;
         providers = {
-          default = [ "desktopapplications" "calc" "runner" "websearch" ];
+          default = [
+            "desktopapplications"
+            "calc"
+            "runner"
+            "websearch"
+          ];
           empty = [ "desktopapplications" ];
           prefixes = [
-            { prefix = "/"; provider = "providerlist"; }
-            { prefix = "."; provider = "files"; }
-            { prefix = ":"; provider = "symbols"; }
-            { prefix = "="; provider = "calc"; }
-            { prefix = "@"; provider = "websearch"; }
-            { prefix = "$"; provider = "clipboard"; }
+            {
+              prefix = "/";
+              provider = "providerlist";
+            }
+            {
+              prefix = ".";
+              provider = "files";
+            }
+            {
+              prefix = ":";
+              provider = "symbols";
+            }
+            {
+              prefix = "=";
+              provider = "calc";
+            }
+            {
+              prefix = "@";
+              provider = "websearch";
+            }
+            {
+              prefix = "$";
+              provider = "clipboard";
+            }
           ];
         };
       };

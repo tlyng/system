@@ -1,6 +1,11 @@
 # Longhorn distributed block storage. Node prerequisites on every node; the
 # chart itself is deployed by the k3s server (helm-controller) from Nix.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.k8s.longhorn;
   isServer = config.my.k8s.k3s.enable && config.my.k8s.k3s.role == "server";
@@ -25,9 +30,16 @@ in
       enable = true;
       name = "iqn.2026-12.no.tlyng:${config.networking.hostName}";
     };
-    boot.kernelModules = [ "iscsi_tcp" "dm_crypt" ];
+    boot.kernelModules = [
+      "iscsi_tcp"
+      "dm_crypt"
+    ];
     boot.supportedFilesystems = [ "nfs" ]; # RWX volumes
-    environment.systemPackages = with pkgs; [ nfs-utils openiscsi cryptsetup ];
+    environment.systemPackages = with pkgs; [
+      nfs-utils
+      openiscsi
+      cryptsetup
+    ];
 
     # Longhorn runs host tools (iscsiadm, mount, ...) via nsenter with an FHS PATH
     systemd.tmpfiles.rules = [ "L+ /usr/local/bin - - - - /run/current-system/sw/bin/" ];

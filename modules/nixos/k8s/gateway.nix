@@ -50,7 +50,10 @@ in
       description = "Node that runs the Envoy proxy (keeps client IPs with externalTrafficPolicy Local).";
     };
     issuer = lib.mkOption {
-      type = lib.types.enum [ "letsencrypt" "letsencrypt-staging" ];
+      type = lib.types.enum [
+        "letsencrypt"
+        "letsencrypt-staging"
+      ];
       default = "letsencrypt";
       description = "ClusterIssuer for the Gateway's certificates (staging for testing: untrusted, no rate limits).";
     };
@@ -63,7 +66,9 @@ in
     tcpListeners = lib.mkOption {
       type = lib.types.attrsOf lib.types.port;
       default = { };
-      example = { ssh = 22; };
+      example = {
+        ssh = 22;
+      };
       description = "Plain TCP listeners (name -> port) for TCPRoutes; forward the port to `address` too.";
     };
   };

@@ -58,7 +58,8 @@
     };
   };
 
-  outputs = { self, nixpkgs, ... }@inputs:
+  outputs =
+    { self, nixpkgs, ... }@inputs:
     let
       lib = import ./lib { inherit inputs; };
     in

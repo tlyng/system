@@ -258,74 +258,76 @@ in
                     }
                   ];
                 }
-                ({
-                  # Unix socket only (no TCP listener other pods could reach);
-                  # group 1000 so the runner (uid/gid 1000) can use it
-                  name = "dind";
-                  image = "docker.io/library/docker:29.10.1-dind";
-                  securityContext.privileged = true; # inside its VM when sandboxed
-                }
-                // (
-                  if cfg.sandbox then
-                    {
-                      command = [
-                        "sh"
-                        "-ec"
-                        ''
-                          mkdir -p /var/lib/docker
-                          mount -t ext4 /dev/docker-disk /var/lib/docker
-                          dind dockerd --host=unix://${socket} --group=1000 &
-                          pid=$!
-                          # Stop dockerd and flush to the disk before the VM is torn down
-                          trap 'kill -TERM $pid; wait $pid; sync; umount /var/lib/docker' TERM INT
-                          wait $pid
-                        ''
-                      ];
-                      # Kata sizes the VM from the limits (base VM: 1 vCPU, 2 GiB)
-                      resources = {
-                        requests = {
-                          cpu = "2";
-                          memory = "4Gi";
+                (
+                  {
+                    # Unix socket only (no TCP listener other pods could reach);
+                    # group 1000 so the runner (uid/gid 1000) can use it
+                    name = "dind";
+                    image = "docker.io/library/docker:29.10.1-dind";
+                    securityContext.privileged = true; # inside its VM when sandboxed
+                  }
+                  // (
+                    if cfg.sandbox then
+                      {
+                        command = [
+                          "sh"
+                          "-ec"
+                          ''
+                            mkdir -p /var/lib/docker
+                            mount -t ext4 /dev/docker-disk /var/lib/docker
+                            dind dockerd --host=unix://${socket} --group=1000 &
+                            pid=$!
+                            # Stop dockerd and flush to the disk before the VM is torn down
+                            trap 'kill -TERM $pid; wait $pid; sync; umount /var/lib/docker' TERM INT
+                            wait $pid
+                          ''
+                        ];
+                        # Kata sizes the VM from the limits (base VM: 1 vCPU, 2 GiB)
+                        resources = {
+                          requests = {
+                            cpu = "2";
+                            memory = "4Gi";
+                          };
+                          limits = {
+                            cpu = "12";
+                            memory = "24Gi";
+                          };
                         };
-                        limits = {
-                          cpu = "12";
-                          memory = "24Gi";
-                        };
-                      };
-                      volumeDevices = [
-                        {
-                          name = "docker-disk";
-                          devicePath = "/dev/docker-disk";
-                        }
-                      ];
-                      volumeMounts = [
-                        {
-                          name = "dind-socket";
-                          mountPath = "/run/dind";
-                        }
-                      ];
-                    }
-                  else
-                    {
-                      command = [
-                        "dind"
-                        "dockerd"
-                        "--host=unix://${socket}"
-                        "--group=1000"
-                      ];
-                      volumeMounts = [
-                        {
-                          name = "dind-socket";
-                          mountPath = "/run/dind";
-                        }
-                        {
-                          name = "data";
-                          mountPath = "/var/lib/docker";
-                          subPath = "docker";
-                        }
-                      ];
-                    }
-                ))
+                        volumeDevices = [
+                          {
+                            name = "docker-disk";
+                            devicePath = "/dev/docker-disk";
+                          }
+                        ];
+                        volumeMounts = [
+                          {
+                            name = "dind-socket";
+                            mountPath = "/run/dind";
+                          }
+                        ];
+                      }
+                    else
+                      {
+                        command = [
+                          "dind"
+                          "dockerd"
+                          "--host=unix://${socket}"
+                          "--group=1000"
+                        ];
+                        volumeMounts = [
+                          {
+                            name = "dind-socket";
+                            mountPath = "/run/dind";
+                          }
+                          {
+                            name = "data";
+                            mountPath = "/var/lib/docker";
+                            subPath = "docker";
+                          }
+                        ];
+                      }
+                  )
+                )
               ];
               volumes = [
                 {

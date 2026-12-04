@@ -25,23 +25,39 @@
             size = "100%";
             content = {
               type = "btrfs";
-              extraArgs = [ "-f" "-L" "ripper" ];
+              extraArgs = [
+                "-f"
+                "-L"
+                "ripper"
+              ];
               subvolumes = {
                 "/root" = {
                   mountpoint = "/";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/home" = {
                   mountpoint = "/home";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/nix" = {
                   mountpoint = "/nix";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/log" = {
                   mountpoint = "/var/log";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/swap" = {
                   mountpoint = "/.swapvol";
@@ -63,10 +79,17 @@
           size = "100%";
           content = {
             type = "btrfs";
-            extraArgs = [ "-f" "-L" "data" ];
+            extraArgs = [
+              "-f"
+              "-L"
+              "data"
+            ];
             subvolumes."/srv" = {
               mountpoint = "/srv";
-              mountOptions = [ "compress=zstd" "noatime" ];
+              mountOptions = [
+                "compress=zstd"
+                "noatime"
+              ];
             };
           };
         };
@@ -83,9 +106,15 @@
           content = {
             type = "filesystem";
             format = "ext4";
-            extraArgs = [ "-L" "longhorn" ];
+            extraArgs = [
+              "-L"
+              "longhorn"
+            ];
             mountpoint = "/var/lib/longhorn";
-            mountOptions = [ "noatime" "nofail" ];
+            mountOptions = [
+              "noatime"
+              "nofail"
+            ];
           };
         };
       };

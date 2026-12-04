@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.user;
   # Torkel's keys: his own account, and root on hosts that allow remote deploys
@@ -56,7 +61,14 @@ in
       description = cfg.fullName;
       inherit (cfg) initialPassword;
       shell = pkgs.zsh;
-      extraGroups = lib.optional cfg.admin "wheel" ++ [ "video" "audio" "input" ] ++ cfg.extraGroups;
+      extraGroups =
+        lib.optional cfg.admin "wheel"
+        ++ [
+          "video"
+          "audio"
+          "input"
+        ]
+        ++ cfg.extraGroups;
       openssh.authorizedKeys.keys = cfg.sshKeys;
     };
 

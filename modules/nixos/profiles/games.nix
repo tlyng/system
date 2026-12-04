@@ -4,7 +4,12 @@
 # On PRIME-offload laptops (my.hardware.nvidia.prime.offload) the games get
 # Flatpak overrides that make them render on the NVIDIA GPU, so they run on the
 # dGPU however they are launched (app launcher, `flatpak run`).
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.profiles.games;
   flatpak = lib.getExe config.services.flatpak.package;

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.boot;
 in
@@ -17,6 +22,9 @@ in
     # Pretty, quiet boot
     boot.plymouth.enable = true;
     boot.consoleLogLevel = 3;
-    boot.kernelParams = [ "quiet" "splash" ];
+    boot.kernelParams = [
+      "quiet"
+      "splash"
+    ];
   };
 }

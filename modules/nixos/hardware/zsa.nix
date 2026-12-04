@@ -1,5 +1,10 @@
 # ZSA keyboards (Voyager, Moonlander, ErgoDox): flashing, Oryx live training, Keymapp.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.hardware.zsa;
 in

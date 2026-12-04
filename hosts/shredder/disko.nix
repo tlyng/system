@@ -36,19 +36,31 @@
               subvolumes = {
                 "/root" = {
                   mountpoint = "/";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/home" = {
                   mountpoint = "/home";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/nix" = {
                   mountpoint = "/nix";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/log" = {
                   mountpoint = "/var/log";
-                  mountOptions = [ "compress=zstd" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd"
+                    "noatime"
+                  ];
                 };
                 "/swap" = {
                   mountpoint = "/.swapvol";
@@ -73,9 +85,15 @@
         content = {
           type = "filesystem";
           format = "ext4";
-          extraArgs = [ "-L" "longhorn" ];
+          extraArgs = [
+            "-L"
+            "longhorn"
+          ];
           mountpoint = "/var/lib/longhorn";
-          mountOptions = [ "noatime" "nofail" ];
+          mountOptions = [
+            "noatime"
+            "nofail"
+          ];
         };
       };
     };

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.hardware.nvidia;
   hybrid = cfg.prime.offload;
@@ -36,7 +41,10 @@ in
     prime = {
       offload = lib.mkEnableOption "PRIME render offload (hybrid Intel + NVIDIA)";
       primary = lib.mkOption {
-        type = lib.types.enum [ "intel" "nvidia" ];
+        type = lib.types.enum [
+          "intel"
+          "nvidia"
+        ];
         default = "intel";
         description = ''
           GPU Hyprland renders the desktop on. intel: NVIDIA can power down while idle

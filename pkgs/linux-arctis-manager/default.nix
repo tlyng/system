@@ -36,7 +36,10 @@ python3Packages.buildPythonApplication rec {
   ];
 
   nativeBuildInputs = [ qt6.wrapQtAppsHook ];
-  buildInputs = [ qt6.qtbase qt6.qtwayland ];
+  buildInputs = [
+    qt6.qtbase
+    qt6.qtwayland
+  ];
   dontWrapQtApps = true;
   preFixup = ''
     makeWrapperArgs+=("''${qtWrapperArgs[@]}")

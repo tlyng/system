@@ -95,7 +95,10 @@ in
           metadata.name = "lan";
           spec = {
             loadBalancerIPs = true;
-            interfaces = [ "^en.*" "^eth.*" ];
+            interfaces = [
+              "^en.*"
+              "^eth.*"
+            ];
           }
           // lib.optionalAttrs (cfg.announceFrom != null) {
             nodeSelector.matchLabels."kubernetes.io/hostname" = cfg.announceFrom;
@@ -110,7 +113,12 @@ in
         4244 # hubble (relay reads each node)
       ];
       # 8472/udp (vxlan) is already open from k3s.nix
-      trustedInterfaces = [ "cilium_host" "cilium_net" "cilium_vxlan" "lxc+" ];
+      trustedInterfaces = [
+        "cilium_host"
+        "cilium_net"
+        "cilium_vxlan"
+        "lxc+"
+      ];
       # Strict reverse-path filtering drops pod and service traffic Cilium routes itself
       checkReversePath = "loose";
     };

@@ -34,7 +34,10 @@
       cilium = {
         enable = true;
         apiHost = "10.0.1.14";
-        lbPool = { start = "10.0.1.240"; stop = "10.0.1.250"; };
+        lbPool = {
+          start = "10.0.1.240";
+          stop = "10.0.1.250";
+        };
         # Always-on box; shredder reboots and dual-boots
         announceFrom = "ripper";
       };

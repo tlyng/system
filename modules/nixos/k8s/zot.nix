@@ -89,17 +89,31 @@ in
             # anonymousPull repos (CI build images the runner's Docker pulls without
             # credentials; no secrets in them).
             accessControl = {
-              repositories =
-                {
-                  "**".defaultPolicy = [ "read" "create" "update" "delete" ];
-                }
-                // lib.genAttrs cfg.anonymousPull (_: {
-                  defaultPolicy = [ "read" "create" "update" "delete" ];
-                  anonymousPolicy = [ "read" ];
-                });
+              repositories = {
+                "**".defaultPolicy = [
+                  "read"
+                  "create"
+                  "update"
+                  "delete"
+                ];
+              }
+              // lib.genAttrs cfg.anonymousPull (_: {
+                defaultPolicy = [
+                  "read"
+                  "create"
+                  "update"
+                  "delete"
+                ];
+                anonymousPolicy = [ "read" ];
+              });
               adminPolicy = {
                 users = cfg.admins;
-                actions = [ "read" "create" "update" "delete" ];
+                actions = [
+                  "read"
+                  "create"
+                  "update"
+                  "delete"
+                ];
               };
             };
           };

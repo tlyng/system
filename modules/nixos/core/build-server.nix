@@ -11,7 +11,12 @@
 # Keys are made on the hosts, never committed:
 #   server: /var/lib/harmonia/cache-key (signing key; public half -> cacheKey)
 #   client: /etc/nix/builder_ed25519, created on first boot (public half -> server's clientKeys)
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   server = config.my.buildServer;
   client = config.my.buildClient;
@@ -105,10 +110,18 @@ in
           protocol = "ssh-ng";
           sshUser = "nix-ssh";
           sshKey = builderKey;
-          systems = [ "x86_64-linux" "i686-linux" ];
+          systems = [
+            "x86_64-linux"
+            "i686-linux"
+          ];
           inherit (client) maxJobs;
           speedFactor = 4;
-          supportedFeatures = [ "nixos-test" "benchmark" "big-parallel" "kvm" ];
+          supportedFeatures = [
+            "nixos-test"
+            "benchmark"
+            "big-parallel"
+            "kvm"
+          ];
         }
       ];
 

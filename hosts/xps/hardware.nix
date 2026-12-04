@@ -1,7 +1,12 @@
 # Hand-written from a scan of the live system (Omarchy USB, 2026-12-02); the
 # installer had no nixos-generate-config. Laptop-specific bits come from
 # nixos-hardware (dell-xps-15-9500) in default.nix.
-{ config, lib, modulesPath, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 

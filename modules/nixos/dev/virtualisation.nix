@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.dev.virtualisation;
 in
@@ -26,6 +31,9 @@ in
       dive
     ];
 
-    my.user.extraGroups = [ "libvirtd" "kvm" ];
+    my.user.extraGroups = [
+      "libvirtd"
+      "kvm"
+    ];
   };
 }

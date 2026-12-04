@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.shell;
 in
@@ -43,7 +48,11 @@ in
       oh-my-zsh = {
         enable = true;
         theme = "";
-        plugins = [ "git" "golang" "kubectl" ];
+        plugins = [
+          "git"
+          "golang"
+          "kubectl"
+        ];
       };
 
       initContent = ''

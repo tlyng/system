@@ -6,7 +6,14 @@
 # Colours: Stylix stays in charge of GTK, Qt, terminals and Hyprland; the CLI's own
 # theming of those is switched off below. The shell itself takes its Material You
 # scheme from the wallpaper (the same Tokyo Night image).
-{ config, lib, pkgs, osConfig, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  osConfig,
+  inputs,
+  ...
+}:
 let
   cfg = config.my.caelestia;
   wallpaper = osConfig.stylix.image;
@@ -55,10 +62,23 @@ in
         # The defaults assume other tools (`logout`, `hibernate`); Hyprland uses the
         # Lua dispatcher syntax
         session.commands = {
-          logout = [ "hyprctl" "dispatch" "hl.dsp.exit()" ];
-          shutdown = [ "systemctl" "poweroff" ];
-          hibernate = [ "systemctl" "hibernate" ];
-          reboot = [ "systemctl" "reboot" ];
+          logout = [
+            "hyprctl"
+            "dispatch"
+            "hl.dsp.exit()"
+          ];
+          shutdown = [
+            "systemctl"
+            "poweroff"
+          ];
+          hibernate = [
+            "systemctl"
+            "hibernate"
+          ];
+          reboot = [
+            "systemctl"
+            "reboot"
+          ];
         };
         paths.wallpaperDir = wallpaperDir;
       };

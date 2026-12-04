@@ -1,4 +1,10 @@
-{ config, lib, pkgs, osConfig, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  osConfig,
+  ...
+}:
 let
   cfg = config.my.hyprland;
 
@@ -16,18 +22,20 @@ let
 
   # Generated from host config; the hand-written .lua files `require("vars")`
   vars = ''
-    return ${toLua {
-      terminal = "ghostty";
-      browser = "google-chrome-stable"; # default browser (desktop apps)
-      fileManager = "nautilus";
-      launcher = "walker";
-      shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia | classic (binds.lua)
-      ultrawide = lib.any isUltrawide osConfig.my.monitors; # layouts.lua, settings.lua
-      lightEffects = osConfig.my.desktop.hyprland.lightEffects; # settings.lua
-      kbLayout = osConfig.my.locale.kbLayout;
-      kbOptions = osConfig.my.locale.kbOptions;
-      monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;
-    }}
+    return ${
+      toLua {
+        terminal = "ghostty";
+        browser = "google-chrome-stable"; # default browser (desktop apps)
+        fileManager = "nautilus";
+        launcher = "walker";
+        shell = osConfig.my.desktop.hyprland.shell; # caelestia | noctalia | classic (binds.lua)
+        ultrawide = lib.any isUltrawide osConfig.my.monitors; # layouts.lua, settings.lua
+        lightEffects = osConfig.my.desktop.hyprland.lightEffects; # settings.lua
+        kbLayout = osConfig.my.locale.kbLayout;
+        kbOptions = osConfig.my.locale.kbOptions;
+        monitors = map (m: m // { scale = toString m.scale; }) osConfig.my.monitors;
+      }
+    }
   '';
 in
 {

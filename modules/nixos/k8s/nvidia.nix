@@ -13,7 +13,12 @@
 #       - resources:
 #           limits:
 #             nvidia.com/gpu: 1
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.k8s.nvidia;
   isServer = config.my.k8s.k3s.enable && config.my.k8s.k3s.role == "server";

@@ -54,7 +54,10 @@
     }
   ];
 
-  boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" ];
+  boot.initrd.availableKernelModules = [
+    "usb_storage"
+    "sd_mod"
+  ];
 
   # Other OSes in the systemd-boot menu. Their boot files were copied by hand from
   # the old Ubuntu drive's ESP into this ESP (EFI/Microsoft, EFI/ubuntu); NixOS

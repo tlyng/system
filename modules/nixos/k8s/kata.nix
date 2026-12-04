@@ -6,7 +6,12 @@
 #
 # Not for GPU pods (that would need VFIO passthrough). Each pod costs a VM: ~1 s
 # start, ~150 MB extra RAM (declared as RuntimeClass overhead for the scheduler).
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.k8s.kata;
   isServer = config.my.k8s.k3s.enable && config.my.k8s.k3s.role == "server";
@@ -28,7 +33,8 @@ let
   '';
 in
 {
-  options.my.k8s.kata.enable = lib.mkEnableOption "Kata Containers (Cloud Hypervisor) runtime for k3s";
+  options.my.k8s.kata.enable =
+    lib.mkEnableOption "Kata Containers (Cloud Hypervisor) runtime for k3s";
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
@@ -42,7 +48,12 @@ in
       environment.etc."kata-containers/configuration-clh.toml".source = clhConfig;
       environment.systemPackages = [ kata ]; # kata-runtime check / env for debugging
 
-      boot.kernelModules = [ "kvm" "vhost_vsock" "vhost_net" "tun" ];
+      boot.kernelModules = [
+        "kvm"
+        "vhost_vsock"
+        "vhost_net"
+        "tun"
+      ];
 
       # Base config from k3s plus the kata-clh runtime. "Privileged" pods get
       # privileges inside their VM, not the host's devices.

@@ -1,9 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.desktop.hyprland;
 in
 {
-  options.my.desktop.hyprland.enable = lib.mkEnableOption "Hyprland (system side; user config lives in modules/home)";
+  options.my.desktop.hyprland.enable =
+    lib.mkEnableOption "Hyprland (system side; user config lives in modules/home)";
 
   # Which desktop shell runs on top of Hyprland (read by home/<user>.nix):
   #   caelestia: Caelestia (Quickshell) does bar, launcher, notifications, OSD,
@@ -11,13 +17,18 @@ in
   #   noctalia:  Noctalia, the same set of jobs
   #   classic:   waybar + walker + mako/swayosd + hyprlock/hypridle + awww
   options.my.desktop.hyprland.shell = lib.mkOption {
-    type = lib.types.enum [ "caelestia" "noctalia" "classic" ];
+    type = lib.types.enum [
+      "caelestia"
+      "noctalia"
+      "classic"
+    ];
     default = "caelestia";
   };
 
   # Weak GPUs (laptop iGPU on a 4K panel): skip blur, shadows and inactive-window
   # dimming/transparency, which are redrawn on every frame
-  options.my.desktop.hyprland.lightEffects = lib.mkEnableOption "light Hyprland effects for weak GPUs";
+  options.my.desktop.hyprland.lightEffects =
+    lib.mkEnableOption "light Hyprland effects for weak GPUs";
 
   # Host-level monitor layout, rendered into hyprland.lua by the home module
   options.my.monitors = lib.mkOption {

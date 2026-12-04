@@ -2,7 +2,13 @@
 #
 # CLIs come from numtide/llm-agents.nix: updated daily and served from
 # cache.numtide.com. nixpkgs stable trails these by a release or two.
-{ config, lib, pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   cfg = config.my.dev.ai;
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
@@ -20,7 +26,10 @@ in
       models = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        example = [ "qwen3-coder:30b" "gpt-oss:20b" ];
+        example = [
+          "qwen3-coder:30b"
+          "gpt-oss:20b"
+        ];
         description = "Ollama models to pull on startup.";
       };
     };

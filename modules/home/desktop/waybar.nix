@@ -1,4 +1,10 @@
-{ config, lib, pkgs, osConfig, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  osConfig,
+  ...
+}:
 let
   cfg = config.my.waybar;
   # Nerd Font glyph from its code point, e.g. (i "f313")
@@ -59,7 +65,11 @@ in
         margin-right = 12;
         spacing = 4;
 
-        modules-left = [ "custom/launcher" "hyprland/workspaces" "hyprland/window" ];
+        modules-left = [
+          "custom/launcher"
+          "hyprland/workspaces"
+          "hyprland/window"
+        ];
         modules-center = [ "clock" ];
         modules-right = [
           "tray"
@@ -137,7 +147,11 @@ in
         pulseaudio = {
           format = "{icon} {volume}%";
           format-muted = "${i "f026"} off";
-          format-icons.default = [ (i "f026") (i "f027") (i "f028") ];
+          format-icons.default = [
+            (i "f026")
+            (i "f027")
+            (i "f028")
+          ];
           on-click = "pavucontrol";
           scroll-step = 5;
         };
@@ -147,7 +161,11 @@ in
           return-type = "json";
           interval = 60;
           format = "${i "f025"} {}";
-          on-click = if osConfig.my.hardware.headset.arctis.enable then "lam-gui --no-enforce-systemd" else "pavucontrol";
+          on-click =
+            if osConfig.my.hardware.headset.arctis.enable then
+              "lam-gui --no-enforce-systemd"
+            else
+              "pavucontrol";
           on-click-right = "pavucontrol";
         };
 
