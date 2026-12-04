@@ -33,8 +33,19 @@ const factory: CustomToolFactory = pi => ({
 		const sandboxOmp = Bun.which("sandbox-omp");
 		if (!sandboxOmp) throw new Error("sandbox-omp is not on PATH: the agent sandbox only runs on its node (shredder)");
 		const proc = Bun.spawn([sandboxOmp, ...args], { cwd: pi.cwd, stdout: "pipe", stderr: "pipe" });
-		// sandbox-omp traps TERM: its cleanup deletes the VM before it exits
-		const onAbort = () => proc.kill("SIGTERM");
+		let pod: string | undefined;
+		// Cancelled: delete the VM directly (sandbox-omp's TERM trap only runs once its
+		// current step ends), then stop the script
+		const onAbort = () => {
+			if (pod) {
+				const kubeconfig = Bun.env.SANDBOX_KUBECONFIG ?? `${Bun.env.HOME}/.kube/agent-sandbox.yaml`;
+				Bun.spawn(["kubectl", "--kubeconfig", kubeconfig, "-n", "agent-sandbox", "delete", "pod", pod, "--wait=false"], {
+					stdout: "ignore",
+					stderr: "ignore",
+				});
+			}
+			proc.kill("SIGTERM");
+		};
 		signal?.addEventListener("abort", onAbort, { once: true });
 
 		// stderr carries progress ("sandbox-omp: …" lines); stream them as they arrive
@@ -49,6 +60,7 @@ const factory: CustomToolFactory = pi => ({
 				for (const line of lines) {
 					if (!line.trim()) continue;
 					log.push(line);
+					pod ??= /starting VM (\S+)/.exec(line)?.[1];
 					if (line.startsWith("sandbox-omp:")) {
 						onUpdate?.({ content: [{ type: "text", text: line }], details: { phase: "running" } });
 					}
@@ -63,7 +75,6 @@ const factory: CustomToolFactory = pi => ({
 		const all = log.join("\n");
 		const outDir = /\(output: ([^)]+)\)/.exec(all)?.[1];
 		const patchMatch = /changes: (\S+) \((\d+) files\)/.exec(all);
-		const pod = /starting VM (\S+)/.exec(all)?.[1];
 		if (!pod) throw new Error(`sandbox-omp failed before starting a VM (exit ${exitCode}):\n${all}`);
 
 		const footer = [
