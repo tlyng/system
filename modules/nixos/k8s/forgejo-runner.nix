@@ -2,8 +2,10 @@
 # sidecar (the runner has no Kubernetes backend). Jobs run as containers in that
 # Docker and get its socket at /var/run/docker.sock, so `docker build` works.
 #
-# dind is privileged: a workflow could reach the node. Fine while only trusted
-# repos run jobs (registration is off on Forgejo).
+# dind is privileged. With sandbox (the default with Kata) that ends at its own
+# VM: a workflow reaches the VM and the Docker disk, not the node; without it, it
+# could reach the node. Either way only trusted repos run jobs (registration is
+# off on Forgejo), and the egress policy keeps jobs away from the cluster and LAN.
 #
 # Offline registration with a shared secret, created by hand (never in the store)
 # and registered once with Forgejo:
@@ -24,6 +26,24 @@ let
   isServer = config.my.k8s.k3s.enable && config.my.k8s.k3s.role == "server";
   ns = "forgejo-runner";
   socket = "/run/dind/docker.sock";
+
+  # Envoy listens on ports below 1024 shifted by 10000 (unprivileged); Cilium checks
+  # policy after translating the LoadBalancer IP to the pod
+  envoyPorts = map (p: if p < 1024 then p + 10000 else p) (
+    [
+      80
+      443
+    ]
+    ++ lib.attrValues gw.tcpListeners
+  );
+  tcp = ports: [
+    {
+      ports = map (p: {
+        port = toString p;
+        protocol = "TCP";
+      }) ports;
+    }
+  ];
 
   runnerConfig = {
     log.level = "info";
@@ -94,6 +114,97 @@ in
         apiVersion = "v1";
         kind = "Namespace";
         metadata.name = ns;
+      }
+      {
+        # Egress of the runner pod and so of every job (dind NATs them to the pod):
+        # DNS; Forgejo and zot in-cluster; the Envoy pods, which git.tlyng.no and
+        # oci.tlyng.no reach when they resolve to the Gateway's LAN IP; and the
+        # internet, which covers those names via the router's public address
+        # (hairpin). Nothing else: no other pods, node, API server or LAN.
+        apiVersion = "cilium.io/v2";
+        kind = "CiliumNetworkPolicy";
+        metadata = {
+          name = "runner-egress";
+          namespace = ns;
+        };
+        spec = {
+          endpointSelector = { };
+          egress = [
+            {
+              toEndpoints = [
+                {
+                  matchLabels = {
+                    "k8s:io.kubernetes.pod.namespace" = "kube-system";
+                    "k8s:k8s-app" = "kube-dns";
+                  };
+                }
+              ];
+              toPorts = [
+                {
+                  ports = [
+                    {
+                      port = "53";
+                      protocol = "ANY";
+                    }
+                  ];
+                  rules.dns = [ { matchPattern = "*"; } ];
+                }
+              ];
+            }
+            {
+              # HTTP (the runner's connection) and SSH (2222 in the pod)
+              toEndpoints = [
+                {
+                  matchLabels = {
+                    "k8s:io.kubernetes.pod.namespace" = "forgejo";
+                    "app.kubernetes.io/name" = "forgejo";
+                  };
+                }
+              ];
+              toPorts = tcp [
+                3000
+                2222
+              ];
+            }
+            {
+              toEndpoints = [
+                {
+                  matchLabels = {
+                    "k8s:io.kubernetes.pod.namespace" = "envoy-gateway-system";
+                    "app.kubernetes.io/name" = "envoy";
+                    "app.kubernetes.io/component" = "proxy";
+                  };
+                }
+              ];
+              toPorts = tcp envoyPorts;
+            }
+            {
+              toCIDRSet = [
+                {
+                  cidr = "0.0.0.0/0";
+                  except = [
+                    "10.0.0.0/8"
+                    "172.16.0.0/12"
+                    "192.168.0.0/16"
+                    "100.64.0.0/10" # CGNAT
+                    "169.254.0.0/16" # link-local
+                  ];
+                }
+              ];
+            }
+          ]
+          ++ lib.optional config.my.k8s.zot.enable {
+            toEndpoints = [
+              {
+                matchLabels = {
+                  "k8s:io.kubernetes.pod.namespace" = "zot";
+                  "app.kubernetes.io/name" = "zot";
+                };
+              }
+            ];
+            toPorts = tcp [ 5000 ];
+          };
+        };
       }
       {
         apiVersion = "v1";
@@ -193,18 +304,21 @@ in
                 }
               ]
               ++ lib.optional cfg.sandbox {
-                # ext4 on the docker disk, once (busybox blkid can't tell a blank disk)
+                # ext4 on the docker disk, once. busybox blkid can't tell a blank disk,
+                # so check the ext superblock magic (0xEF53 at byte 1080) and only
+                # fetch e2fsprogs to format
                 name = "format";
-                image = "docker.io/library/alpine:3";
+                image = "docker.io/library/alpine:3.25";
                 securityContext.privileged = true;
                 command = [
                   "sh"
                   "-ec"
                   ''
-                    apk add -q --no-cache e2fsprogs
-                    if dumpe2fs -h /dev/docker-disk >/dev/null 2>&1; then
+                    magic=$(dd if=/dev/docker-disk bs=1 skip=1080 count=2 2>/dev/null | od -An -tx1 | tr -d ' \n')
+                    if [ "$magic" = 53ef ]; then
                       echo "docker disk: ext4 present"
                     else
+                      apk add -q --no-cache e2fsprogs
                       mkfs.ext4 -q -L docker /dev/docker-disk && sync && echo "docker disk: formatted"
                     fi
                   ''
@@ -277,8 +391,10 @@ in
                             mount -t ext4 /dev/docker-disk /var/lib/docker
                             dind dockerd --host=unix://${socket} --group=1000 &
                             pid=$!
-                            # Stop dockerd and flush to the disk before the VM is torn down
-                            trap 'kill -TERM $pid; wait $pid; sync; umount /var/lib/docker' TERM INT
+                            # Stop dockerd and flush to the disk before the VM is torn down.
+                            # wait returns dockerd's non-zero status, which under -e would
+                            # end the trap before sync/umount
+                            trap 'kill -TERM $pid || true; wait $pid || true; sync; umount /var/lib/docker || true' TERM INT
                             wait $pid
                           ''
                         ];

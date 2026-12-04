@@ -44,6 +44,12 @@ in
     # Longhorn runs host tools (iscsiadm, mount, ...) via nsenter with an FHS PATH
     systemd.tmpfiles.rules = [ "L+ /usr/local/bin - - - - /run/current-system/sw/bin/" ];
 
+    # The data disk is nofail: without it, Longhorn would put replicas on the root
+    # disk. k3s (and so Longhorn) waits for the mount and stays down if it fails.
+    systemd.services.k3s.unitConfig.RequiresMountsFor = lib.mkIf config.services.k3s.enable [
+      cfg.dataPath
+    ];
+
     # Single replica, kept on the consuming node: for caches/scratch (e.g. the CI
     # runner's Docker disk) where copying to the other node is wasted I/O
     services.k3s.manifests.longhorn-single = lib.mkIf isServer {

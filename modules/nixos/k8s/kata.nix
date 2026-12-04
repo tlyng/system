@@ -38,13 +38,6 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      assertions = [
-        {
-          assertion = config.services.k3s.containerdConfigTemplateV3 != null;
-          message = "my.k8s.kata sets the k3s containerd v3 template";
-        }
-      ];
-
       environment.etc."kata-containers/configuration-clh.toml".source = clhConfig;
       environment.systemPackages = [ kata ]; # kata-runtime check / env for debugging
 

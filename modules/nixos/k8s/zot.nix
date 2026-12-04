@@ -1,7 +1,8 @@
 # zot OCI registry in the cluster, served through the public Gateway at `host`.
 #
-# Every request needs a login (htpasswd, bcrypt); anonymous access is off. The
-# htpasswd file is a secret created by hand, never in the store; zot waits for it:
+# Pushes and everything else need a login (htpasswd, bcrypt); anonymous users may
+# only pull the anonymousPull repos. The htpasswd file is a secret created by hand,
+# never in the store; zot waits for it:
 #   nix shell nixpkgs#apacheHttpd -c htpasswd -nB <user> \
 #     | kubectl -n zot create secret generic zot-htpasswd --from-file=htpasswd=/dev/stdin
 # Web UI and search at https://<host>/.
