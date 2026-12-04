@@ -36,19 +36,22 @@ in
   config = lib.mkIf cfg.enable {
     services.flatpak.enable = true;
 
-    # Install/update the apps from Flathub: at boot and weekly. `flatpak update` also
-    # pulls the NVIDIA GL runtime extension matching the host driver.
+    # Install/update the apps from Flathub: a few minutes after boot and weekly.
+    # `flatpak update` also pulls the NVIDIA GL runtime extension matching the host
+    # driver. Timer only, not wantedBy multi-user: a wanted oneshot holds up boot and
+    # `nixos-rebuild switch` until Flathub answers.
     systemd.services.flatpak-games = {
       description = "Install and update games from Flathub";
-      wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
-      startAt = "weekly";
+      # Wi-Fi may not be up yet: retry a few times, then wait for the next timer run
+      # instead of looping forever offline
+      startLimitIntervalSec = 3600;
+      startLimitBurst = 4;
       serviceConfig = {
         Type = "oneshot";
-        # Wi-Fi may not be up yet at boot
         Restart = "on-failure";
-        RestartSec = 120;
+        RestartSec = 300;
       };
       script = ''
         ${flatpak} remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -59,9 +62,18 @@ in
         lib.concatMapStrings (app: ''
           ${flatpak} override --system ${
             lib.concatStringsSep " " (lib.mapAttrsToList (k: v: "--env=${k}=${v}") offloadEnv)
-          } ${app}
+          } ${lib.escapeShellArg app}
         '') cfg.flatpaks
       );
+    };
+
+    systemd.timers.flatpak-games = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "5min";
+        OnCalendar = "weekly";
+        Persistent = true; # catch up a weekly run missed while powered off
+      };
     };
   };
 }
