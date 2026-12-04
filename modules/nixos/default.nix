@@ -26,6 +26,7 @@
     ./dev/flox.nix
     ./dev/tools.nix
     ./dev/ai.nix
+    ./dev/rex.nix
 
     ./k8s/k3s.nix
     ./k8s/cilium.nix

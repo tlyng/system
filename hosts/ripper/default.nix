@@ -23,6 +23,9 @@
       ];
     };
 
+    # Rex sessions, reachable from the Rex apps over SSH (modules/nixos/dev/rex.nix)
+    dev.rex.enable = true;
+
     # GUI editors make no sense without a screen
     dev.ai.ides.enable = false;
 

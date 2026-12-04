@@ -19,6 +19,9 @@
       earlyLoad = true; # Plymouth on the G9
     };
 
+    # Rex sessions, reachable from the Rex apps over SSH (modules/nixos/dev/rex.nix)
+    dev.rex.enable = true;
+
     # Noctalia instead of Caelestia (the default)
     desktop.hyprland.shell = "noctalia";
 

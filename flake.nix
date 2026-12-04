@@ -45,6 +45,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    # Rex (Superlogical): terminal multiplexer server, reached from the Rex apps
+    # (iOS/macOS). Closed source; Superlogical's flake packages the release binary.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
