@@ -63,12 +63,14 @@
   ];
 
   # Andrea's laptop. Torkel has no account here: he administers it as root with his
-  # SSH key (deploy from shredder: nh os switch . -H xps --target-host root@xps)
+  # SSH key (deploy from shredder: nh os switch . -H xps --target-host root@xps).
+  # Andrea isn't in wheel: root stays Torkel's.
   my.user = {
     name = "andrea";
     fullName = "Andrea Lyng";
     email = "";
     sshKeys = [ ];
+    admin = false;
     rootSsh = true;
   };
 
@@ -83,8 +85,9 @@
   # Straight to the splash: the systemd-boot menu shows only while Space is held
   boot.loader.timeout = 0;
 
-  # Firmware updates (BIOS, Thunderbolt) through LVFS: `fwupdmgr update`
-  services.fwupd.enable = true;
+  # Dell firmware workaround nixos-hardware's XPS 15 9500 module sets with
+  # mkDefault, which our plain kernelParams definitions (modules) discard
+  boot.kernelParams = [ "acpi_rev_override" ];
 
   # Builds go to ripper, and ripper's store is the first binary cache
   # (modules/nixos/core/build-server.nix)
