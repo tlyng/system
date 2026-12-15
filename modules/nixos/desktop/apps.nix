@@ -33,6 +33,7 @@ in
       vscode
       obsidian
       blender # see above
+      obs-studio # recording, devlogs
       imv
       mpv
       zathura

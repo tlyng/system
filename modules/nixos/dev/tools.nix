@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.my.dev.tools;
+  sculta = pkgs.callPackage ../../../pkgs/sculta { };
 in
 {
   options.my.dev.tools = {
@@ -14,7 +15,7 @@ in
       default = true;
     };
     # GUI and app SDKs: only where there's a screen (on with the desktop profile)
-    appDev = lib.mkEnableOption "Godot and Flutter" // {
+    appDev = lib.mkEnableOption "Godot, Flutter, Sculta and graphics debugging" // {
       default = config.my.profiles.desktop.enable;
     };
   };
@@ -50,6 +51,9 @@ in
       ++ lib.optionals cfg.appDev [
         godot # game engine/editor (GDScript); godot-mono for C#
         flutter # Flutter + Dart; Linux desktop and web targets (Android needs an SDK)
+        renderdoc # GPU frame capture and inspection
+        tracy # frame profiler (C/C++/Zig/Odin clients)
+        sculta # headless 3D modeling for agents: `sculta` CLI, `sculta-mcp`
       ];
 
     # Godot finds export templates only in ~/.local/share/godot/export_templates/<version>,
@@ -62,6 +66,8 @@ in
           source = "${pkgs.godot.export-templates-bin}/share/godot/export_templates";
           recursive = true;
         };
+        # Claude learns Sculta-Pipe from the release's own skill
+        home.file.".claude/skills/sculta/SKILL.md".source = "${sculta}/share/sculta/SKILL.md";
       }
     ];
   };
