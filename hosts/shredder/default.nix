@@ -25,6 +25,15 @@
       luksUnlock = [ "cryptroot" ];
     };
 
+    # ollama (CUDA) + Open WebUI on localhost:8090; models unload after 5 idle minutes
+    dev.ai.local = {
+      enable = true;
+      models = [
+        "qwen3-coder:30b"
+        "gpt-oss:20b"
+      ];
+    };
+
     # Rex sessions, reachable from the Rex apps over SSH (modules/nixos/dev/rex.nix)
     dev.rex.enable = true;
 
