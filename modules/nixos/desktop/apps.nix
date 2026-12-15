@@ -23,6 +23,7 @@ in
       teams-for-linux
       vscode
       obsidian
+      blender
       imv
       mpv
       zathura
