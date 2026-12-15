@@ -7,6 +7,15 @@
 }:
 let
   cfg = config.my.desktop.apps;
+
+  # Cycles renders on NVIDIA only when Blender is built with CUDA/OptiX. No binary cache
+  # has that build, so ripper compiles it (an hour or more, again after most nixpkgs
+  # updates); everyone else gets the cached one.
+  blender =
+    if config.my.hardware.nvidia.enable then
+      pkgs.blender.override { cudaSupport = true; }
+    else
+      pkgs.blender;
 in
 {
   options.my.desktop.apps.enable = lib.mkEnableOption "desktop applications";
@@ -23,7 +32,7 @@ in
       teams-for-linux
       vscode
       obsidian
-      blender
+      blender # see above
       imv
       mpv
       zathura
