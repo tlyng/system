@@ -80,6 +80,8 @@ in
     services.gvfs.enable = true; # trash, mtp, smb in nautilus
     services.udisks2.enable = true;
     services.gnome.gnome-keyring.enable = true;
+    # The keyring's window: saved passwords, SSH keys, changing the keyring password
+    programs.seahorse.enable = true;
     # gcr-ssh-agent (on with the keyring) only tells systemd's user environment where
     # it is; Hyprland, and every terminal started from it, never heard. Export it at
     # login (also for SSH logins), unless an agent is already set (ssh -A).
@@ -97,6 +99,7 @@ in
       playerctl
       brightnessctl
       xdg-utils
+      libsecret # secret-tool: the keyring from the shell and scripts
     ];
   };
 }
