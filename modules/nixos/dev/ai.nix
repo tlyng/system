@@ -13,6 +13,22 @@
 let
   cfg = config.my.dev.ai;
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # Electron picks its password store from XDG_CURRENT_DESKTOP and doesn't know
+  # Hyprland, so it falls back to none: no saved logins ("safeStorage not available").
+  # Point it at the gnome keyring.
+  withKeyring =
+    pkg:
+    pkgs.symlinkJoin {
+      inherit (pkg) name meta;
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        for b in $out/bin/*; do
+          wrapProgram "$b" --add-flags --password-store=gnome-libsecret
+        done
+      '';
+    };
 in
 {
   options.my.dev.ai = {
@@ -86,7 +102,7 @@ in
           zed-editor
         ])
         ++ (with agents; [
-          claude-desktop # Claude app (chat, Cowork, Claude Code)
+          (withKeyring claude-desktop) # Claude app (chat, Cowork, Claude Code)
           chatgpt # OpenAI's desktop app: ChatGPT and Codex
           antigravity-hub # Antigravity's agent manager (the IDE is antigravity-ide)
         ]);
