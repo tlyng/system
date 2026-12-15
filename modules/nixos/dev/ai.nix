@@ -73,9 +73,14 @@ in
           ccusage # token/cost usage for claude-code and codex
           claude-code-router # route claude-code to other providers/local models
           agent-browser # headless browser CLI agents can drive
+          openspec # spec-driven development: specs and change proposals agents implement
         ])
         ++ (with pkgs; [
           # Runtimes MCP servers and agent plugins expect (npx, bunx, uvx)
+          # Agents' toolbox
+          ast-grep # structural code search and rewrite (sg)
+          mergiraf # syntax-aware merges, git's merge driver (modules/home/dev/git.nix)
+          mitmproxy # see what agents and MCP servers send
           nodejs
           bun
           uv

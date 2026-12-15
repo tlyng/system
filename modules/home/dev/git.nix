@@ -22,7 +22,6 @@ in
         pull.rebase = true;
         push.autoSetupRemote = true;
         rebase.autoStash = true;
-        merge.conflictStyle = "zdiff3";
         diff.algorithm = "histogram";
         diff.colorMoved = "default";
         core.whitespace = "trailing-space,space-before-tab";
@@ -59,5 +58,13 @@ in
       ];
     };
     programs.gh.enable = true;
+
+    # Merges by syntax tree for the languages it knows, so parallel agent branches
+    # conflict less; everything else falls back to git's own merge
+    # (it also sets merge.conflictStyle = diff3: it needs the full base in conflicts)
+    programs.mergiraf = {
+      enable = true;
+      enableGitIntegration = true;
+    };
   };
 }
