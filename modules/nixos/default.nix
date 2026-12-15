@@ -16,6 +16,7 @@
     ./hardware/bluetooth.nix
     ./hardware/zsa.nix
     ./hardware/headset.nix
+    ./hardware/yubikey.nix
 
     ./desktop/hyprland.nix
     ./desktop/sddm.nix

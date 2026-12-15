@@ -19,6 +19,12 @@
       earlyLoad = true; # Plymouth on the G9
     };
 
+    # Disk unlock with a touch (enrolment: modules/nixos/hardware/yubikey.nix)
+    hardware.yubikey = {
+      enable = true;
+      luksUnlock = [ "cryptroot" ];
+    };
+
     # Rex sessions, reachable from the Rex apps over SSH (modules/nixos/dev/rex.nix)
     dev.rex.enable = true;
 
