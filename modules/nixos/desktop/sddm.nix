@@ -37,7 +37,12 @@ in
       defaultSession = "hyprland";
       sddm = {
         enable = true;
-        wayland.enable = true;
+        wayland = {
+          enable = true;
+          # The default, Weston, never draws the pointer on NVIDIA (the mouse works,
+          # the cursor is invisible); KWin does
+          compositor = "kwin";
+        };
         package = pkgs.kdePackages.sddm;
         theme = "sddm-astronaut-theme";
         # Qt modules the theme needs (svg, video backgrounds, on-screen keyboard)
