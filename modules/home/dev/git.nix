@@ -9,7 +9,7 @@ let
   user = osConfig.my.user;
 in
 {
-  options.my.git.enable = lib.mkEnableOption "git with difftastic, lazygit and gh";
+  options.my.git.enable = lib.mkEnableOption "git and jj with difftastic, lazygit, jjui and gh";
 
   config = lib.mkIf cfg.enable {
     programs.git = {
@@ -65,6 +65,30 @@ in
     programs.mergiraf = {
       enable = true;
       enableGitIntegration = true;
+      enableJujutsuIntegration = true; # jj's merge editor: `jj resolve` tries it first
     };
+
+    # Jujutsu: changes keep a stable ID across rewrites, so a stack of small changes
+    # can be edited anywhere and everything above rebases by itself. `jj git init
+    # --colocate` in an existing repo keeps git (and lazygit, gh) working beside it.
+    programs.jujutsu = {
+      enable = true;
+      settings = {
+        user = {
+          inherit (user) email;
+          name = user.fullName;
+        };
+        ui = {
+          diff-formatter = [
+            "difft"
+            "--color=always"
+            "$left"
+            "$right"
+          ];
+          default-command = "log";
+        };
+      };
+    };
+    programs.jjui.enable = true; # lazygit for jj
   };
 }
