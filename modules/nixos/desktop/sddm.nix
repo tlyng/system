@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.my.desktop.sddm;
+  inherit (config.stylix) cursor;
 
   theme = pkgs.sddm-astronaut.override {
     embeddedTheme = cfg.theme;
@@ -37,19 +38,23 @@ in
       defaultSession = "hyprland";
       sddm = {
         enable = true;
-        wayland = {
-          enable = true;
-          # The default, Weston, never draws the pointer on NVIDIA (the mouse works,
-          # the cursor is invisible); KWin does
-          compositor = "kwin";
-        };
+        wayland.enable = true;
         package = pkgs.kdePackages.sddm;
         theme = "sddm-astronaut-theme";
         # Qt modules the theme needs (svg, video backgrounds, on-screen keyboard)
         extraPackages = theme.propagatedBuildInputs;
+        # The greeter has no cursor theme of its own (stylix sets one for the user
+        # session only), and without one the pointer is invisible
+        settings.Theme = {
+          CursorTheme = cursor.name;
+          CursorSize = cursor.size;
+        };
       };
     };
 
-    environment.systemPackages = [ theme ];
+    environment.systemPackages = [
+      theme
+      cursor.package
+    ];
   };
 }
