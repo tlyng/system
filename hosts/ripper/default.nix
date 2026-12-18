@@ -62,6 +62,67 @@
           email = "me@tlyng.no";
         };
         runner.enable = true;
+
+        # Role accounts, not tied to one agent or model (which one did the work goes
+        # in commit trailers). Tokens: Secrets forgejo-token-<user>-default.
+        users = {
+          agent-dev = {
+            fullName = "Agent (dev)";
+            sshKeys = [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH3/EkFO36Q9dC3R2Nqe86+UhAU5Czyu99c93gL9WM4U agent-dev@git.tlyng.no"
+            ];
+            tokens.default.scopes = [
+              "write:repository"
+              "write:issue"
+              "write:organization" # create repos in orgs
+              "read:user"
+            ];
+          };
+          agent-review = {
+            fullName = "Agent (review)";
+            sshKeys = [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICEa7DgmEBA9IsYhw0LjLOzLgw2mUZNw+GruDqndJrvI agent-review@git.tlyng.no"
+            ];
+            tokens.default.scopes = [
+              "write:repository"
+              "write:issue"
+              "read:organization"
+              "read:user"
+            ];
+          };
+          coherent-bot = {
+            fullName = "Coherent bot";
+            tokens.default.scopes = [
+              "write:repository"
+              "write:issue"
+              "write:package"
+              "read:organization"
+              "read:user"
+            ];
+          };
+        };
+
+        orgs.coherent = {
+          fullName = "Coherent";
+          teams = {
+            Owners.members = [ "torkel" ];
+            agents = {
+              description = "Agents: write code, open and review PRs";
+              canCreateOrgRepo = true;
+              members = [
+                "agent-dev"
+                "agent-review"
+              ];
+            };
+            bots = {
+              description = "Automation: installer, operator, releases";
+              members = [
+                "coherent-bot"
+                "release-bot"
+              ];
+            };
+          };
+        };
       };
       zot = {
         enable = true;
