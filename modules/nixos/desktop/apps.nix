@@ -30,6 +30,7 @@ in
       slack
       discord
       teams-for-linux
+      threema-desktop
       vscode
       obsidian
       blender # see above
