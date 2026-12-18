@@ -28,6 +28,7 @@ in
         gcc
         just
         gh
+        forgejo-cli # `fj`: repos, PRs, issues and orgs on git.tlyng.no
         jq
         yq-go
         httpie
